@@ -177,7 +177,7 @@
   async function refreshFlow(force) {
     const today = todayIST();
     const syms = [...new Set([
-      ...["premarket", "openmarket"].flatMap(k => state.data[k]?.tradeDate === today ? state.data[k].picks.map(p => p.symbol) : []),
+      ...["premarket", "openmarket"].flatMap(k => state.data[k]?.picks?.map(p => p.symbol) || []),   // incl. tomorrow's picks: show today's pressure
       ...pf.positions.map(p => p.sym)])];
     if (flowData.busy || !syms.length || document.hidden) return;
     if (!force && !marketOpen() && flowData.at) return;

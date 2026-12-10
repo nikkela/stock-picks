@@ -10,6 +10,10 @@ IST = timezone(timedelta(hours=5, minutes=30))
 pm = json.load(open(__import__("pathlib").Path(__file__).resolve().parent.parent / "public/data/premarket.json"))
 picks = {p["symbol"]: p for p in pm["picks"]}
 order = [p["symbol"] for p in pm["picks"]]
+TD = datetime.fromisoformat(pm["tradeDate"])
+def at(h, m, days=0):
+    return (TD + timedelta(days=days)).replace(hour=h, minute=m, tzinfo=IST)
+SAT = 5 - TD.weekday() if TD.weekday() < 5 else 7
 fails, passes = [], 0
 
 def check(cond, msg):
@@ -74,7 +78,7 @@ with sync_playwright() as p:
     # ---------------- A. market open 10:30 ----------------
     print("A. market open 10:30 IST")
     scenario = default_scenario()
-    ctx, pg, errs = new_page(b, datetime(2026, 12, 10, 10, 30, tzinfo=IST))
+    ctx, pg, errs = new_page(b, at(10, 30))
     check("Market Open" in pg.inner_text("#mktStatus"), "status shows Market Open")
     st = statuses(pg)
     check(len(st) == 15, f"15 cards rendered (got {len(st)})")
@@ -199,7 +203,7 @@ with sync_playwright() as p:
     # ---------------- B. 15:20 intraday exit ----------------
     print("B. 15:20 IST")
     scenario = {s: "active" for s in order}
-    ctx, pg, errs = new_page(b, datetime(2026, 12, 10, 15, 20, tzinfo=IST))
+    ctx, pg, errs = new_page(b, at(15, 20))
     intr = [order[2]]
     if intr:
         check("3:15 PM" in pg.inner_text(f'.card[data-sym="{intr[0]}"] .live'), "intraday pick shows 3:15 exit")
@@ -210,7 +214,7 @@ with sync_playwright() as p:
 
     # ---------------- C. 17:00 closed ----------------
     print("C. 17:00 IST")
-    ctx, pg, errs = new_page(b, datetime(2026, 12, 10, 17, 0, tzinfo=IST))
+    ctx, pg, errs = new_page(b, at(17, 0))
     check("Market Closed" in pg.inner_text("#mktStatus"), "17:00 shows Market Closed")
     check("Last price" in pg.inner_text("#liveTime"), "shows last price label")
     if intr:
@@ -220,11 +224,11 @@ with sync_playwright() as p:
 
     # ---------------- D. Saturday + 8 AM ----------------
     print("D. Saturday / 8 AM")
-    ctx, pg, errs = new_page(b, datetime(2026, 12, 12, 11, 0, tzinfo=IST))
+    ctx, pg, errs = new_page(b, at(11, 0, SAT))
     check("Market Closed" in pg.inner_text("#mktStatus"), "Saturday shows Market Closed")
     check(pg.locator(".card .live:not([hidden])").count() == 0, "no live status on old picks (Saturday)")
     ctx.close()
-    ctx, pg, errs = new_page(b, datetime(2026, 12, 10, 8, 0, tzinfo=IST))
+    ctx, pg, errs = new_page(b, at(8, 0))
     check("Opens 9:15" in pg.inner_text("#mktStatus"), "8 AM shows Opens 9:15")
     check(not errs, f"no JS errors in D: {errs[:3]}")
     ctx.close()
@@ -233,7 +237,7 @@ with sync_playwright() as p:
     print("E. layout")
     for vp, dark in [((360, 780), False), ((1280, 900), True), ((768, 1024), False)]:
         scenario = default_scenario()
-        ctx, pg, errs = new_page(b, datetime(2026, 12, 10, 10, 30, tzinfo=IST), vp=vp, dark=dark,
+        ctx, pg, errs = new_page(b, at(10, 30), vp=vp, dark=dark,
                                  storage="localStorage.setItem('pf', JSON.stringify({v:1,start:20000,cash:9000,positions:[{id:1,sym:'%s',qty:5,buy:%s,time:Date.now(),sl:%s,t1:%s,t2:%s,setup:'x'}],closed:[],autoExit:true}));" % (order[1], picks[order[1]]["entry"], picks[order[1]]["sl"], picks[order[1]]["t1"], picks[order[1]]["t2"]))
         over = pg.evaluate("[...document.querySelectorAll('.lv,.card,.live,.levels,.card-top,.budget,.card-foot,.flow')].filter(e=>e.scrollWidth>e.clientWidth+1).map(e=>e.className)")
         check(not over, f"no overflow at {vp}: {over[:4]}")
