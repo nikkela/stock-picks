@@ -16,7 +16,7 @@
 - [x] Live prices (Cloudflare Pages Function, free) refreshed every 30 seconds in market hours
 - [x] Live decision on each card: Waiting / Buy zone / Don't chase / In trade / T1 / T2 / SL / 3:15 exit
 - [x] Phone alerts on Buy zone, targets, SL and intraday exit
-- [x] Paper trading: set capital and amount per trade; qty, max loss, ₹ at T1/T2, live ₹ P&L, portfolio value
+- [x] Paper trading: ₹20,000 default, split into 2–5 trades at a time, skips when no cash; qty, max loss, ₹ at T1/T2, live ₹ P&L, portfolio value
 - [x] After-open scan repeated at 9:37, 10:07, 10:37 and 11:07 AM
 
 ## ✅ Setup

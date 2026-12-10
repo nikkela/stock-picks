@@ -10,10 +10,12 @@
   /* ---------- paper trading settings ---------- */
   const rs = n => (n < 0 ? "−" : "") + "₹" + Math.abs(Math.round(n)).toLocaleString("en-IN");
   const rsSigned = n => (n > 0 ? "+" : "") + rs(n);
-  const paper = { capital: 100000, perTrade: 10000 };
-  try { Object.assign(paper, JSON.parse(localStorage.getItem("paper") || "{}")); } catch {}
+  // Total capital is split equally into a few trades at a time (default ₹20,000 → 4 × ₹5,000)
+  const paper = { v: 2, capital: 20000, maxPos: 4 };
+  try { const s = JSON.parse(localStorage.getItem("paper") || "{}"); if (s.v === 2) Object.assign(paper, s); } catch {}
+  const perTrade = () => paper.capital / paper.maxPos;
   const savePaper = () => { try { localStorage.setItem("paper", JSON.stringify(paper)); } catch {} };
-  const qtyFor = entry => Math.max(0, Math.floor(paper.perTrade / entry));
+  const qtyFor = entry => Math.max(0, Math.floor(perTrade() / entry));
   const rupees = (entry, pnlPct) => qtyFor(entry) * entry * (pnlPct / 100);
 
   /* ---------- time & market status (IST) ---------- */
@@ -116,7 +118,9 @@
     const picks = d.picks.filter(p => state.filter === "All" || tfGroup(p) === state.filter);
     $("#meta").textContent = `${d.picks.length} picks from ${d.scanned} stocks · Updated ${fmtTime(d.generatedAt)}` +
       (d.basedOn ? ` · Based on ${fmtDate(d.basedOn)} close` : "");
-    list.innerHTML = picks.map(card).join("");
+    const fit = picks.filter(p => qtyFor(p.entry) > 0).length;
+    list.innerHTML = `<div class="budget">💰 <b>${rs(paper.capital)}</b> → ${paper.maxPos} trades × ${rs(perTrade())}. Take the highest-score picks that reach <b>Buy zone</b> first; stop at ${paper.maxPos} open trades.${fit < picks.length ? ` ${picks.length - fit} pick(s) cost more than ${rs(perTrade())} per share.` : ""} <button class="ghost-btn" id="budgetEdit">Change</button></div>` + picks.map(card).join("");
+    $("#budgetEdit").onclick = openPaperSheet;
     applyLive();
     refreshLive();
   }
@@ -260,21 +264,29 @@
     }
     const s = d.summary || {};
     $("#meta").textContent = s.updatedAt ? "Updated " + fmtTime(s.updatedAt) : "";
-    // paper trading: same amount in every triggered trade
-    let realised = 0, openPnl = 0, taken = 0, wins = 0, closedN = 0;
+    // paper trading: capital split into maxPos slots; a slot stays busy until the trade closes
+    let realised = 0, openPnl = 0, taken = 0, skipped = 0;
+    const addDays = (ds, n) => { const d = new Date(ds + "T00:00:00"); while (n > 0) { d.setDate(d.getDate() + 1); if (d.getDay() % 6) n--; } return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, "0")}-${String(d.getDate()).padStart(2, "0")}`; };
+    let busy = [];
     for (const t of d.trades) {
+      t._paper = null;
       if (!t.triggered || t.pnlPct == null) continue;
-      const r = rupees(t.entry, t.pnlPct);
-      taken++;
-      if (t.status === "open") openPnl += r;
-      else { realised += r; closedN++; if (r > 0) wins++; }
+      busy = busy.filter(end => end >= t.date);
+      const q = qtyFor(t.entry);
+      if (!q) { t._paper = "price"; continue; }
+      if (busy.length >= paper.maxPos) { t._paper = "skip"; skipped++; continue; }
+      busy.push(t.status === "open" ? "9999-12-31" : addDays(t.date, Math.max((t.daysOpen || 1) - 1, 0)));
+      const r = q * t.entry * (t.pnlPct / 100);
+      t._paper = r; taken++;
+      if (t.status === "open") openPnl += r; else realised += r;
     }
     const now = paper.capital + realised + openPnl;
     const ret = ((now / paper.capital) - 1) * 100;
     const rows = [...d.trades].reverse().slice(0, 120).map(t => {
       const [lbl, cls] = STATUS[t.status] || [t.status, "b-none"];
       const q = qtyFor(t.entry);
-      const p = t.pnlPct == null ? "" : `<small class="${t.pnlPct >= 0 ? "up" : "down"}">${pct(t.pnlPct)}${t.triggered && q ? " · " + rsSigned(rupees(t.entry, t.pnlPct)) : ""}</small>`;
+      const money = typeof t._paper === "number" ? " · " + rsSigned(t._paper) : t._paper === "skip" ? " · skipped (no cash)" : t._paper === "price" ? " · share too costly" : "";
+      const p = t.pnlPct == null ? "" : `<small class="${t.pnlPct >= 0 ? "up" : "down"}">${pct(t.pnlPct)}${money}</small>`;
       return `<div class="row"><div><b>${esc(t.symbol)}</b><small>${esc(t.setup)}</small></div>
         <div><small>${fmtDate(t.date)} · Qty ${q}</small>${inr(t.entry)}</div>
         <div style="text-align:right"><span class="badge ${cls}">${lbl}</span>${p}</div></div>`;
@@ -282,13 +294,13 @@
     list.innerHTML = `<div class="paper">
         <div class="paper-head"><span>📒 Paper trading</span><button class="ghost-btn" id="paperEdit">Edit amounts</button></div>
         <div class="paper-big">${rs(now)}<small class="${ret >= 0 ? "up" : "down"}">${pct(ret)}</small></div>
-        <div class="paper-sub">Started with ${rs(paper.capital)} · ${rs(paper.perTrade)} per trade</div>
+        <div class="paper-sub">Started with ${rs(paper.capital)} · ${paper.maxPos} trades at a time × ${rs(perTrade())}</div>
         <div class="paper-grid">
           <div><span>Booked P&amp;L</span><b class="${realised >= 0 ? "up" : "down"}">${rsSigned(realised)}</b></div>
           <div><span>Open P&amp;L</span><b class="${openPnl >= 0 ? "up" : "down"}">${rsSigned(openPnl)}</b></div>
-          <div><span>Trades taken</span><b>${taken}</b></div>
+          <div><span>Trades taken</span><b>${taken}${skipped ? `<small style="font-size:12px;color:var(--muted);font-weight:500"> · ${skipped} skipped</small>` : ""}</b></div>
         </div>
-        <p class="paper-note">Virtual money only. Each triggered pick buys about ${rs(paper.perTrade)} worth of shares. Before brokerage and taxes.</p>
+        <p class="paper-note">Virtual money only. Each triggered pick buys about ${rs(perTrade())} of shares, highest score first. When all ${paper.maxPos} slots are busy, new picks are skipped until a trade closes. Before brokerage and taxes.</p>
       </div>
       <div class="stats">
         <div class="stat"><span>Win rate</span><b>${s.winRate == null ? "—" : s.winRate + "%"}</b></div>
@@ -302,17 +314,19 @@
   function openPaperSheet() {
     $("#sheetBody").innerHTML = `
       <h2>Paper trading</h2>
-      <p class="sub">Practise with virtual money. Nothing is really bought.</p>
+      <p class="sub">Practise with virtual money before using real money. Nothing is really bought.</p>
       <label class="field"><span>Starting capital (₹)</span><input id="pCap" type="number" inputmode="numeric" min="1000" step="1000" value="${paper.capital}"></label>
-      <label class="field"><span>Amount per trade (₹)</span><input id="pPer" type="number" inputmode="numeric" min="500" step="500" value="${paper.perTrade}"></label>
-      <div class="presets">${[5000, 10000, 25000, 50000].map(v => `<button class="chip" data-v="${v}">${rs(v)}</button>`).join("")}</div>
+      <label class="field"><span>Trades at a time</span></label>
+      <div class="presets" id="pPos">${[2, 3, 4, 5].map(v => `<button class="chip ${v === paper.maxPos ? "on" : ""}" data-v="${v}">${v}</button>`).join("")}</div>
+      <p class="tip" id="pPer"></p>
       <button class="primary" id="pSave">Save</button>
       <button class="link" id="closeSheet">Cancel</button>`;
-    $$(".presets .chip").forEach(c => c.onclick = () => { $("#pPer").value = c.dataset.v; });
+    let pos = paper.maxPos;
+    const showPer = () => { const cap = Math.max(1000, Number($("#pCap").value) || 20000); $("#pPer").textContent = `${rs(cap / pos)} per trade · fewer trades = bigger quantity per stock`; };
+    $$("#pPos .chip").forEach(c => c.onclick = () => { pos = Number(c.dataset.v); $$("#pPos .chip").forEach(x => x.classList.toggle("on", x === c)); showPer(); });
+    $("#pCap").oninput = showPer; showPer();
     $("#pSave").onclick = () => {
-      const cap = Math.max(1000, Number($("#pCap").value) || 100000);
-      const per = Math.max(500, Math.min(cap, Number($("#pPer").value) || 10000));
-      paper.capital = cap; paper.perTrade = per; savePaper();
+      paper.capital = Math.max(1000, Number($("#pCap").value) || 20000); paper.maxPos = pos; savePaper();
       closeSheets(); render();
     };
     $("#closeSheet").onclick = closeSheets;
@@ -363,7 +377,7 @@
         <div><span>🛑 Stop loss</span><b class="down">${inr(p.sl)}<em>−${p.riskPct}%</em></b></div>
       </div>
       ${(() => { const q = qtyFor(p.entry); return q ? `<div class="paper-trade">
-        <div class="paper-head"><span>📒 Paper trade · ${rs(paper.perTrade)}</span><button class="ghost-btn" id="sheetPaperEdit">Edit</button></div>
+        <div class="paper-head"><span>📒 Paper trade · ${rs(perTrade())}</span><button class="ghost-btn" id="sheetPaperEdit">Edit</button></div>
         <div class="paper-grid">
           <div><span>Qty</span><b>${q}</b></div>
           <div><span>Invest</span><b>${rs(q * p.entry)}</b></div>
@@ -371,7 +385,7 @@
           <div><span>At T1</span><b class="up">${rsSigned(q * (p.t1 - p.entry))}</b></div>
           <div><span>At T2</span><b class="up">${rsSigned(q * (p.t2 - p.entry))}</b></div>
           <div><span>Live P&amp;L</span><b id="sheetLivePnl">—</b></div>
-        </div></div>` : `<p class="tip">Paper amount ${rs(paper.perTrade)} is less than 1 share (${inr(p.entry)}).</p>`; })()}
+        </div></div>` : `<p class="tip">Paper amount ${rs(perTrade())} is less than 1 share (${inr(p.entry)}).</p>`; })()}
       <div class="kv">
         <div><span>Risk:Reward</span><b>${esc(p.rr)}</b></div>
         <div><span>RSI</span><b>${p.rsi}</b></div>
