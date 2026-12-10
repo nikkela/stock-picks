@@ -11,7 +11,7 @@ An Apple-style web app that shows **10–15 NSE stock setups every trading day**
 | Time (IST, Mon–Fri) | Scan | Output |
 |---|---|---|
 | 8:30 AM | **Pre-market**: scans the previous day's daily candles | `public/data/premarket.json` (up to 15 picks) |
-| 9:37 AM | **After open**: 15-minute Opening Range Breakout on 5-minute candles | `public/data/openmarket.json` (up to 10 picks) |
+| 9:37, 10:07, 10:37, 11:07 AM | **After open**: 15-minute Opening Range Breakout on 5-minute candles | `public/data/openmarket.json` (up to 10 picks) |
 | 3:50 PM | **Track record**: checks whether each pick hit its target or stop loss | `public/data/history.json` |
 
 GitHub can start scheduled runs 5–20 minutes late. You can also start a scan by hand: **Actions → Daily stock scan → Run workflow**.
@@ -28,6 +28,21 @@ Entry is **buy above the previous day's high**. Penny stocks (under ₹50) and i
 
 ### Setups (after open)
 **Opening Range Breakout (ORB)**: the price breaks the 9:15–9:30 high, the stock is above its daily 20 EMA, the gap is under 3% and the range is narrower than 1× ATR. Stop loss is the range low. Targets are 1:1.5 and 1:2.5. Exit by 3:15 PM.
+
+## Live prices & decisions (free)
+`functions/api/quotes.js` is a Cloudflare Pages Function (free plan: 100,000 requests/day). It fetches live NSE prices from Yahoo Finance, cached for 20 seconds at the edge. During market hours the app refreshes every 30 seconds and shows one decision on each card:
+
+| Status | Meaning |
+|---|---|
+| ⏳ Waiting | Price is below the entry |
+| 🟢 Buy zone | Price just crossed the entry (within 0.5%) |
+| ⚠️ Don't chase | Price is already more than 1% above the entry |
+| 📈 In trade | Triggered, holding with the stop loss |
+| 🎯 Target 1 / 🏆 Target 2 | Book profit |
+| 🛑 Stop loss | Exit |
+| 🕒 3:15 PM | Exit intraday positions |
+
+**Alerts**: turn them on in the app to get a phone notification on Buy zone, Target, SL and 3:15 PM exit. Alerts only arrive while the app is open (in the background is fine). Yahoo prices can lag by a few seconds to a few minutes.
 
 ## App features
 - Apple-style design with light and dark mode, a segmented control, cards with sparklines and a bottom-sheet detail view

@@ -157,3 +157,20 @@ h1 { margin: 0; font-size: clamp(34px, 6vw, 48px); font-weight: 700; letter-spac
 
 @media (min-width: 700px) { .hero { padding-top: 54px; } }
 @media (prefers-reduced-motion: reduce) { * { animation: none !important; transition: none !important; } }
+
+/* Live status */
+.live { margin-top: 10px; }
+.live-top { display: flex; justify-content: space-between; align-items: center; gap: 8px; }
+.live-badge { font-size: 13px; font-weight: 600; padding: 5px 10px; border-radius: 980px; line-height: 1.25; }
+.live-badge.neutral { background: var(--seg); color: var(--muted); }
+.live-badge.go { background: var(--green-bg); color: var(--green); }
+.live-badge.good { background: var(--green-bg); color: var(--green); }
+.live-badge.warn { background: var(--orange-bg); color: var(--orange); }
+.live-badge.bad { background: var(--red-bg); color: var(--red); }
+.live-pnl { font-size: 15px; font-weight: 700; font-variant-numeric: tabular-nums; white-space: nowrap; }
+.bar { height: 5px; border-radius: 3px; margin-top: 8px; background: linear-gradient(90deg, var(--red-bg), var(--seg) 35%, var(--green-bg)); overflow: hidden; }
+.bar i { display: block; height: 100%; border-radius: 3px; background: linear-gradient(90deg, var(--red), var(--orange) 40%, var(--green)); transition: width .6s cubic-bezier(.3,.7,.2,1); }
+.sheet-live { background: var(--bg); border-radius: 16px; padding: 12px; margin: 4px 0 6px; }
+.live-time { color: var(--green); font-weight: 600; }
+.ghost-btn.on { color: var(--green); }
+.toolbar { gap: 4px; }

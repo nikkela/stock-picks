@@ -13,6 +13,10 @@
 - [x] CSV download, TradingView chart link, live market status
 - [x] Offline support (service worker)
 - [x] Educational disclaimer
+- [x] Live prices (Cloudflare Pages Function, free) refreshed every 30 seconds in market hours
+- [x] Live decision on each card: Waiting / Buy zone / Don't chase / In trade / T1 / T2 / SL / 3:15 exit
+- [x] Phone alerts on Buy zone, targets, SL and intraday exit
+- [x] After-open scan repeated at 9:37, 10:07, 10:37 and 11:07 AM
 
 ## ✅ Setup
 - [x] GitHub Actions saving scan results (works through the workflow's own permissions)

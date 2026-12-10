@@ -4,7 +4,7 @@ on:
   schedule:
     # Times are UTC. IST = UTC + 5:30. Mon–Fri only.
     - cron: "0 3 * * 1-5"    # 8:30 AM IST  -> pre-market picks
-    - cron: "7 4 * * 1-5"    # 9:37 AM IST  -> opening range breakout picks
+    - cron: "7,37 4-5 * * 1-5"  # 9:37, 10:07, 10:37, 11:07 AM IST -> breakout picks
     - cron: "20 10 * * 1-5"  # 3:50 PM IST  -> update track record
   push:                      # re-scan when the screener or this workflow changes
     branches: [main]
@@ -45,7 +45,7 @@ jobs:
             echo "mode=${{ inputs.mode }}" >> $GITHUB_OUTPUT
           elif [ "${{ github.event.schedule }}" = "0 3 * * 1-5" ]; then
             echo "mode=premarket" >> $GITHUB_OUTPUT
-          elif [ "${{ github.event.schedule }}" = "7 4 * * 1-5" ]; then
+          elif [ "${{ github.event.schedule }}" = "7,37 4-5 * * 1-5" ]; then
             echo "mode=openmarket" >> $GITHUB_OUTPUT
           else
             echo "mode=eod" >> $GITHUB_OUTPUT

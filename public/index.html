@@ -53,13 +53,17 @@
 
     <div class="toolbar" id="toolbar">
       <div class="chips" id="chips"></div>
+      <button class="ghost-btn" id="alertsBtn" title="Notify me on entry, target, stop loss">
+        <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M6 8a6 6 0 1 1 12 0c0 7 3 9 3 9H3s3-2 3-9"/><path d="M10.3 21a1.94 1.94 0 0 0 3.4 0"/></svg>
+        <span>Alerts</span>
+      </button>
       <button class="ghost-btn" id="downloadCsv" title="Download today's list">
         <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3v12m0 0l-5-5m5 5l5-5M5 21h14"/></svg>
         CSV
       </button>
     </div>
 
-    <p class="meta" id="meta"></p>
+    <p class="meta"><span id="meta"></span> <span id="liveTime" class="live-time"></span></p>
     <section id="list" class="list" aria-live="polite"></section>
 
     <section class="disclaimer">

@@ -58,7 +58,7 @@
     return `<button class="card" style="animation-delay:${i * 40}ms" data-sym="${esc(p.symbol)}">
       <div class="card-top">
         <div><div class="sym">${esc(p.symbol)}</div><div class="setup">${esc(p.setupLabel)}</div></div>
-        <div class="price"><b>${inr(p.ltp ?? p.prevClose)}</b><span class="chg ${up ? "up" : "down"}">${pct(p.changePct)}</span></div>
+        <div class="price" data-price="${esc(p.symbol)}"><b>${inr(p.ltp ?? p.prevClose)}</b><span class="chg ${up ? "up" : "down"}">${pct(p.changePct)}</span></div>
       </div>
       ${spark(p.spark, up)}
       <div class="levels">
@@ -67,6 +67,7 @@
         <div class="lv tg"><span>Target 1</span><b>${inr(p.t1)}</b></div>
         <div class="lv tg"><span>Target 2</span><b>${inr(p.t2)}</b></div>
       </div>
+      <div class="live" data-live="${esc(p.symbol)}" hidden></div>
       <div class="card-foot">
         <span class="tf">${esc(p.timeframe)}</span>
         <span class="score"><span class="ring" style="--p:${p.score}"></span>${p.score}</span>
@@ -107,7 +108,125 @@
     $("#meta").textContent = `${d.picks.length} picks from ${d.scanned} stocks · Updated ${fmtTime(d.generatedAt)}` +
       (d.basedOn ? ` · Based on ${fmtDate(d.basedOn)} close` : "");
     list.innerHTML = picks.map(card).join("");
+    applyLive();
+    refreshLive();
   }
+
+
+  /* ---------- live prices & decisions ---------- */
+  const live = { quotes: {}, at: 0, prev: {}, alerts: false, busy: false };
+  try { live.alerts = localStorage.getItem("alerts") === "1" && "Notification" in window && Notification.permission === "granted"; } catch {}
+
+  function marketOpen() {
+    const t = istNow(), m = t.getHours() * 60 + t.getMinutes();
+    return t.getDay() > 0 && t.getDay() < 6 && m >= 555 && m < 930;
+  }
+  const todayIST = () => { const t = istNow(); return `${t.getFullYear()}-${String(t.getMonth() + 1).padStart(2, "0")}-${String(t.getDate()).padStart(2, "0")}`; };
+
+  // Decide what to do with a pick from the live price + today's high/low
+  function decide(p, q) {
+    if (!q || q.price == null) return null;
+    const price = q.price, hi = q.dayHigh ?? price, lo = q.dayLow ?? price;
+    const t = istNow(), m = t.getHours() * 60 + t.getMinutes();
+    const intraday = p.holdDays === 0;
+    const triggered = hi >= p.entry;
+    const toTarget = Math.max(0, Math.min(100, ((price - p.sl) / (p.t2 - p.sl)) * 100));
+    const pnl = ((price / p.entry) - 1) * 100;
+    let s;
+    if (!triggered) {
+      const away = ((p.entry / price) - 1) * 100;
+      s = price <= p.sl ? { k: "avoid", icon: "🚫", text: "Below stop loss — skip today", cls: "bad" }
+        : { k: "wait", icon: "⏳", text: `Waiting · ${away.toFixed(2)}% below entry`, cls: "neutral" };
+    } else if (price <= p.sl) {
+      s = { k: "sl", icon: "🛑", text: "Stop loss hit — exit", cls: "bad" };
+    } else if (hi >= p.t2) {
+      s = { k: "t2", icon: "🏆", text: "Target 2 hit — book full profit", cls: "good" };
+    } else if (hi >= p.t1) {
+      s = { k: "t1", icon: "🎯", text: "Target 1 hit — book part, move SL to entry", cls: "good" };
+    } else if (lo <= p.sl && price < p.entry) {
+      s = { k: "sl", icon: "🛑", text: "Stop loss likely hit — exit", cls: "bad" };
+    } else if (price >= p.entry && price <= p.entry * 1.005) {
+      s = { k: "buy", icon: "🟢", text: "Buy zone — price just above entry", cls: "go" };
+    } else if (price > p.entry * 1.01) {
+      s = { k: "chase", icon: "⚠️", text: "Already moved — don't chase, wait for dip", cls: "warn" };
+    } else if (price > p.entry) {
+      s = { k: "active", icon: "📈", text: "In trade — hold with SL", cls: "go" };
+    } else {
+      s = { k: "weak", icon: "↘️", text: "Back below entry — hold only above SL", cls: "warn" };
+    }
+    if (intraday && triggered && m >= 915 && !["sl", "t2"].includes(s.k)) {
+      s = { k: "exit", icon: "🕒", text: "3:15 PM — exit intraday position", cls: "warn" };
+    }
+    return { ...s, price, pnl, triggered, toTarget, chg: q.prevClose ? ((price / q.prevClose) - 1) * 100 : null };
+  }
+
+  function liveHTML(d) {
+    return `<div class="live-top"><span class="live-badge ${d.cls}">${d.icon} ${esc(d.text)}</span>
+      ${d.triggered ? `<span class="live-pnl ${d.pnl >= 0 ? "up" : "down"}">${pct(d.pnl)}</span>` : ""}</div>
+      <div class="bar" title="Stop loss → Target 2"><i style="width:${d.toTarget.toFixed(0)}%"></i></div>`;
+  }
+
+  function applyLive() {
+    const d = state.data[state.tab];
+    if (!d?.picks || d.tradeDate !== todayIST()) return;
+    for (const p of d.picks) {
+      const q = live.quotes[p.symbol];
+      const res = decide(p, q);
+      const el = document.querySelector(`[data-live="${CSS.escape(p.symbol)}"]`);
+      const pr = document.querySelector(`[data-price="${CSS.escape(p.symbol)}"]`);
+      if (!res) continue;
+      if (el) { el.innerHTML = liveHTML(res); el.hidden = false; }
+      if (pr && res.chg != null) pr.innerHTML = `<b>${inr(res.price)}</b><span class="chg ${res.chg >= 0 ? "up" : "down"}">${pct(res.chg)}</span>`;
+      const key = state.tab + p.symbol, before = live.prev[key];
+      if (before && before !== res.k && ["buy", "t1", "t2", "sl", "exit"].includes(res.k)) notify(p, res);
+      live.prev[key] = res.k;
+    }
+    const lt = $("#liveTime");
+    if (lt && live.at) lt.textContent = (marketOpen() ? "● Live · " : "Last price · ") + new Date(live.at).toLocaleTimeString("en-IN", { hour: "numeric", minute: "2-digit", second: "2-digit", timeZone: "Asia/Kolkata" });
+  }
+
+  async function refreshLive(force) {
+    const d = state.data[state.tab];
+    if (live.busy || !d?.picks?.length || d.tradeDate !== todayIST() || document.hidden) return;
+    if (!force && !marketOpen() && live.at) return;      // after hours: fetch once only
+    live.busy = true;
+    try {
+      const syms = [...new Set([...(state.data.premarket?.picks || []), ...(state.data.openmarket?.picks || [])].map(p => p.symbol))];
+      const r = await fetch(`api/quotes?s=${encodeURIComponent(syms.join(","))}`, { cache: "no-store" });
+      if (r.ok) { const j = await r.json(); Object.assign(live.quotes, j.quotes); live.at = j.at; applyLive(); }
+    } catch {} finally { live.busy = false; }
+  }
+  setInterval(() => marketOpen() && refreshLive(), 30000);
+  document.addEventListener("visibilitychange", () => !document.hidden && refreshLive(true));
+
+  async function notify(p, res) {
+    if (!live.alerts) return;
+    const title = `${res.icon} ${p.symbol} — ${res.text.split(" — ")[0]}`;
+    const body = `Price ${inr(res.price)} · Entry ${inr(p.entry)} · SL ${inr(p.sl)} · T1 ${inr(p.t1)}`;
+    try {
+      const reg = await navigator.serviceWorker?.getRegistration();
+      if (reg) reg.showNotification(title, { body, icon: "icons/icon-192.png", tag: p.symbol + res.k });
+      else new Notification(title, { body, icon: "icons/icon-192.png" });
+    } catch {}
+  }
+  function paintAlertBtn() {
+    const b = $("#alertsBtn"); if (!b) return;
+    b.classList.toggle("on", live.alerts);
+    b.querySelector("span").textContent = live.alerts ? "Alerts on" : "Alerts";
+  }
+  $("#alertsBtn")?.addEventListener("click", async () => {
+    if (!("Notification" in window)) { alertSheet("Alerts need the installed app. Tap Get App first, then turn on Alerts."); return; }
+    if (live.alerts) { live.alerts = false; try { localStorage.setItem("alerts", "0"); } catch {} paintAlertBtn(); return; }
+    const perm = await Notification.requestPermission();
+    live.alerts = perm === "granted";
+    try { localStorage.setItem("alerts", live.alerts ? "1" : "0"); } catch {}
+    paintAlertBtn();
+  });
+  function alertSheet(msg) {
+    $("#sheetBody").innerHTML = `<h2>Alerts</h2><p class="sub">${esc(msg)}</p><button class="link" id="closeSheet">OK</button>`;
+    $("#closeSheet").onclick = closeSheets; openSheet($("#sheet"));
+  }
+  paintAlertBtn();
 
   /* ---------- track record ---------- */
   const STATUS = {
@@ -178,6 +297,7 @@
     $("#sheetBody").innerHTML = `
       <h2 id="sheetTitle">${esc(p.symbol)}</h2>
       <p class="sub">${esc(p.setupLabel)} · ${esc(p.timeframe)}</p>
+      ${(() => { const r = state.data[state.tab]?.tradeDate === todayIST() && decide(p, live.quotes[p.symbol]); return r ? `<div class="live sheet-live">${liveHTML(r)}<p class="tip" style="margin:8px 0 0">Live price ${inr(r.price)} · updates every 30 sec in market hours</p></div>` : ""; })()}
       ${spark(p.spark, p.changePct >= 0)}
       <div class="ladder">
         <div><span>🎯 Target 2</span><b class="up">${inr(p.t2)}<em>+${g(p.t2)}</em></b></div>

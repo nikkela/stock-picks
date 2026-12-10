@@ -1,5 +1,5 @@
 // Service worker: app shell offline, data always fresh (network first).
-const CACHE = "stock-picks-v1";
+const CACHE = "stock-picks-v2";
 const SHELL = ["./", "index.html", "style.css", "app.js", "manifest.json", "icons/icon.svg", "icons/icon-192.png", "icons/icon-512.png"];
 
 self.addEventListener("install", e => {
@@ -11,6 +11,7 @@ self.addEventListener("activate", e => {
 self.addEventListener("fetch", e => {
   const url = new URL(e.request.url);
   if (e.request.method !== "GET" || url.origin !== location.origin) return;
+  if (url.pathname.startsWith("/api/")) return;   // live prices: never cache
   // network first for everything, fall back to cache when offline
   e.respondWith(
     fetch(e.request).then(res => {
@@ -19,4 +20,13 @@ self.addEventListener("fetch", e => {
       return res;
     }).catch(() => caches.match(e.request, { ignoreSearch: true }))
   );
+});
+
+// Tap on an alert -> open / focus the app
+self.addEventListener("notificationclick", e => {
+  e.notification.close();
+  e.waitUntil(clients.matchAll({ type: "window", includeUncontrolled: true }).then(list => {
+    for (const c of list) if ("focus" in c) return c.focus();
+    return clients.openWindow("./");
+  }));
 });
