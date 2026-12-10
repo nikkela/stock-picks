@@ -44,6 +44,12 @@ Entry is **buy above the previous day's high**. Penny stocks (under ₹50) and i
 
 **Alerts**: turn them on in the app to get a phone notification on Buy zone, Target, SL and 3:15 PM exit. Alerts only arrive while the app is open (in the background is fine). Yahoo prices can lag by a few seconds to a few minutes.
 
+## Paper trading
+In **Track Record → Edit amounts**, set your starting capital (default ₹1,00,000) and amount per trade (default ₹10,000). Every triggered pick is treated as a virtual buy of that amount:
+- Each pick's detail sheet shows quantity, amount invested, max loss, profit at T1 and T2, and live ₹ P&L
+- Track Record shows portfolio value, return %, booked and open P&L, and ₹ result per trade
+- Settings are saved on your phone. Figures are before brokerage and taxes.
+
 ## App features
 - Apple-style design with light and dark mode, a segmented control, cards with sparklines and a bottom-sheet detail view
 - **One-click install (PWA)**: a "Get App" button, an automatic install prompt on the first visit, and step-by-step instructions for iPhone

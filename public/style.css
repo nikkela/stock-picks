@@ -174,3 +174,23 @@ h1 { margin: 0; font-size: clamp(34px, 6vw, 48px); font-weight: 700; letter-spac
 .live-time { color: var(--green); font-weight: 600; }
 .ghost-btn.on { color: var(--green); }
 .toolbar { gap: 4px; }
+
+/* Paper trading */
+.paper { grid-column: 1 / -1; background: var(--card); border-radius: var(--radius); box-shadow: var(--shadow); padding: 18px; }
+.paper-head { display: flex; justify-content: space-between; align-items: center; font-size: 15px; font-weight: 600; color: var(--muted); }
+.paper-big { font-size: 38px; font-weight: 700; letter-spacing: -.025em; font-variant-numeric: tabular-nums; margin-top: 4px; }
+.paper-big small { font-size: 17px; font-weight: 600; margin-left: 8px; letter-spacing: 0; }
+.paper-sub { color: var(--muted); font-size: 14px; }
+.paper-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; margin-top: 12px; }
+.paper-grid div { background: var(--bg); border-radius: 12px; padding: 10px; }
+.paper-grid span { display: block; font-size: 11px; color: var(--muted); font-weight: 600; text-transform: uppercase; letter-spacing: .03em; }
+.paper-grid b { font-size: 16px; font-variant-numeric: tabular-nums; }
+.paper-note { font-size: 12px; color: var(--muted); margin: 10px 0 0; }
+.paper-trade { margin: 14px 0 4px; }
+.paper-trade .paper-head { padding: 0 2px; }
+.live-pnl small { display: block; font-size: 12px; text-align: right; font-weight: 600; }
+.field { display: block; margin-top: 12px; }
+.field span { display: block; font-size: 13px; color: var(--muted); font-weight: 600; margin-bottom: 6px; }
+.field input { width: 100%; font: inherit; font-size: 20px; font-weight: 600; padding: 12px 14px; border-radius: 12px; border: 0; background: var(--bg); color: var(--text); outline: none; }
+.field input:focus { box-shadow: 0 0 0 3px color-mix(in srgb, var(--blue) 35%, transparent); }
+.presets { display: flex; gap: 8px; flex-wrap: wrap; margin-top: 10px; }

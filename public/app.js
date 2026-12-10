@@ -7,6 +7,15 @@
 
   const state = { tab: "premarket", filter: "All", data: {} };
 
+  /* ---------- paper trading settings ---------- */
+  const rs = n => (n < 0 ? "−" : "") + "₹" + Math.abs(Math.round(n)).toLocaleString("en-IN");
+  const rsSigned = n => (n > 0 ? "+" : "") + rs(n);
+  const paper = { capital: 100000, perTrade: 10000 };
+  try { Object.assign(paper, JSON.parse(localStorage.getItem("paper") || "{}")); } catch {}
+  const savePaper = () => { try { localStorage.setItem("paper", JSON.stringify(paper)); } catch {} };
+  const qtyFor = entry => Math.max(0, Math.floor(paper.perTrade / entry));
+  const rupees = (entry, pnlPct) => qtyFor(entry) * entry * (pnlPct / 100);
+
   /* ---------- time & market status (IST) ---------- */
   function istNow() {
     const d = new Date();
@@ -157,12 +166,12 @@
     if (intraday && triggered && m >= 915 && !["sl", "t2"].includes(s.k)) {
       s = { k: "exit", icon: "🕒", text: "3:15 PM — exit intraday position", cls: "warn" };
     }
-    return { ...s, price, pnl, triggered, toTarget, chg: q.prevClose ? ((price / q.prevClose) - 1) * 100 : null };
+    return { ...s, price, pnl, triggered, toTarget, qty: qtyFor(p.entry), entry: p.entry, chg: q.prevClose ? ((price / q.prevClose) - 1) * 100 : null };
   }
 
   function liveHTML(d) {
     return `<div class="live-top"><span class="live-badge ${d.cls}">${d.icon} ${esc(d.text)}</span>
-      ${d.triggered ? `<span class="live-pnl ${d.pnl >= 0 ? "up" : "down"}">${pct(d.pnl)}</span>` : ""}</div>
+      ${d.triggered ? `<span class="live-pnl ${d.pnl >= 0 ? "up" : "down"}">${pct(d.pnl)}${d.qty ? `<small>${rsSigned(d.qty * (d.price - d.entry))}</small>` : ""}</span>` : ""}</div>
       <div class="bar" title="Stop loss → Target 2"><i style="width:${d.toTarget.toFixed(0)}%"></i></div>`;
   }
 
@@ -251,19 +260,63 @@
     }
     const s = d.summary || {};
     $("#meta").textContent = s.updatedAt ? "Updated " + fmtTime(s.updatedAt) : "";
+    // paper trading: same amount in every triggered trade
+    let realised = 0, openPnl = 0, taken = 0, wins = 0, closedN = 0;
+    for (const t of d.trades) {
+      if (!t.triggered || t.pnlPct == null) continue;
+      const r = rupees(t.entry, t.pnlPct);
+      taken++;
+      if (t.status === "open") openPnl += r;
+      else { realised += r; closedN++; if (r > 0) wins++; }
+    }
+    const now = paper.capital + realised + openPnl;
+    const ret = ((now / paper.capital) - 1) * 100;
     const rows = [...d.trades].reverse().slice(0, 120).map(t => {
       const [lbl, cls] = STATUS[t.status] || [t.status, "b-none"];
-      const p = t.pnlPct == null ? "" : `<small class="${t.pnlPct >= 0 ? "up" : "down"}">${pct(t.pnlPct)}</small>`;
+      const q = qtyFor(t.entry);
+      const p = t.pnlPct == null ? "" : `<small class="${t.pnlPct >= 0 ? "up" : "down"}">${pct(t.pnlPct)}${t.triggered && q ? " · " + rsSigned(rupees(t.entry, t.pnlPct)) : ""}</small>`;
       return `<div class="row"><div><b>${esc(t.symbol)}</b><small>${esc(t.setup)}</small></div>
-        <div><small>${fmtDate(t.date)}</small>${inr(t.entry)}</div>
+        <div><small>${fmtDate(t.date)} · Qty ${q}</small>${inr(t.entry)}</div>
         <div style="text-align:right"><span class="badge ${cls}">${lbl}</span>${p}</div></div>`;
     }).join("");
-    list.innerHTML = `<div class="stats">
+    list.innerHTML = `<div class="paper">
+        <div class="paper-head"><span>📒 Paper trading</span><button class="ghost-btn" id="paperEdit">Edit amounts</button></div>
+        <div class="paper-big">${rs(now)}<small class="${ret >= 0 ? "up" : "down"}">${pct(ret)}</small></div>
+        <div class="paper-sub">Started with ${rs(paper.capital)} · ${rs(paper.perTrade)} per trade</div>
+        <div class="paper-grid">
+          <div><span>Booked P&amp;L</span><b class="${realised >= 0 ? "up" : "down"}">${rsSigned(realised)}</b></div>
+          <div><span>Open P&amp;L</span><b class="${openPnl >= 0 ? "up" : "down"}">${rsSigned(openPnl)}</b></div>
+          <div><span>Trades taken</span><b>${taken}</b></div>
+        </div>
+        <p class="paper-note">Virtual money only. Each triggered pick buys about ${rs(paper.perTrade)} worth of shares. Before brokerage and taxes.</p>
+      </div>
+      <div class="stats">
         <div class="stat"><span>Win rate</span><b>${s.winRate == null ? "—" : s.winRate + "%"}</b></div>
         <div class="stat"><span>Closed trades</span><b>${s.closed ?? 0}</b></div>
         <div class="stat"><span>Avg. result</span><b class="${(s.avgPnl ?? 0) >= 0 ? "up" : "down"}">${s.avgPnl == null ? "—" : pct(s.avgPnl)}</b></div>
         <div class="stat"><span>Total tracked</span><b>${s.total ?? 0}</b></div>
       </div><div class="table">${rows}</div>`;
+    $("#paperEdit").onclick = openPaperSheet;
+  }
+
+  function openPaperSheet() {
+    $("#sheetBody").innerHTML = `
+      <h2>Paper trading</h2>
+      <p class="sub">Practise with virtual money. Nothing is really bought.</p>
+      <label class="field"><span>Starting capital (₹)</span><input id="pCap" type="number" inputmode="numeric" min="1000" step="1000" value="${paper.capital}"></label>
+      <label class="field"><span>Amount per trade (₹)</span><input id="pPer" type="number" inputmode="numeric" min="500" step="500" value="${paper.perTrade}"></label>
+      <div class="presets">${[5000, 10000, 25000, 50000].map(v => `<button class="chip" data-v="${v}">${rs(v)}</button>`).join("")}</div>
+      <button class="primary" id="pSave">Save</button>
+      <button class="link" id="closeSheet">Cancel</button>`;
+    $$(".presets .chip").forEach(c => c.onclick = () => { $("#pPer").value = c.dataset.v; });
+    $("#pSave").onclick = () => {
+      const cap = Math.max(1000, Number($("#pCap").value) || 100000);
+      const per = Math.max(500, Math.min(cap, Number($("#pPer").value) || 10000));
+      paper.capital = cap; paper.perTrade = per; savePaper();
+      closeSheets(); render();
+    };
+    $("#closeSheet").onclick = closeSheets;
+    openSheet($("#sheet"));
   }
 
   function fmtTime(iso) { try { return new Date(iso).toLocaleString("en-IN", { hour: "numeric", minute: "2-digit", day: "numeric", month: "short", timeZone: "Asia/Kolkata" }); } catch { return iso; } }
@@ -309,6 +362,16 @@
         <div><span>🟦 Buy above</span><b style="color:var(--blue)">${inr(p.entry)}</b></div>
         <div><span>🛑 Stop loss</span><b class="down">${inr(p.sl)}<em>−${p.riskPct}%</em></b></div>
       </div>
+      ${(() => { const q = qtyFor(p.entry); return q ? `<div class="paper-trade">
+        <div class="paper-head"><span>📒 Paper trade · ${rs(paper.perTrade)}</span><button class="ghost-btn" id="sheetPaperEdit">Edit</button></div>
+        <div class="paper-grid">
+          <div><span>Qty</span><b>${q}</b></div>
+          <div><span>Invest</span><b>${rs(q * p.entry)}</b></div>
+          <div><span>Max loss</span><b class="down">${rs(q * (p.sl - p.entry))}</b></div>
+          <div><span>At T1</span><b class="up">${rsSigned(q * (p.t1 - p.entry))}</b></div>
+          <div><span>At T2</span><b class="up">${rsSigned(q * (p.t2 - p.entry))}</b></div>
+          <div><span>Live P&amp;L</span><b id="sheetLivePnl">—</b></div>
+        </div></div>` : `<p class="tip">Paper amount ${rs(paper.perTrade)} is less than 1 share (${inr(p.entry)}).</p>`; })()}
       <div class="kv">
         <div><span>Risk:Reward</span><b>${esc(p.rr)}</b></div>
         <div><span>RSI</span><b>${p.rsi}</b></div>
@@ -320,6 +383,11 @@
       <button class="primary" onclick="window.open('https://www.tradingview.com/chart/?symbol=NSE:${encodeURIComponent(p.symbol)}','_blank')">Open Chart</button>
       <button class="link" id="closeSheet">Done</button>`;
     $("#closeSheet").onclick = closeSheets;
+    const spe = $("#sheetPaperEdit"); if (spe) spe.onclick = openPaperSheet;
+    const lr = state.data[state.tab]?.tradeDate === todayIST() && decide(p, live.quotes[p.symbol]);
+    const lp = $("#sheetLivePnl");
+    if (lp && lr && lr.triggered) { const v = qtyFor(p.entry) * (lr.price - p.entry); lp.textContent = rsSigned(v); lp.className = v >= 0 ? "up" : "down"; }
+    else if (lp) lp.textContent = "Not bought";
     openSheet($("#sheet"));
   });
 
