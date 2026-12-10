@@ -192,8 +192,12 @@
     live.busy = true;
     try {
       const syms = [...new Set([...(state.data.premarket?.picks || []), ...(state.data.openmarket?.picks || [])].map(p => p.symbol))];
-      const r = await fetch(`api/quotes?s=${encodeURIComponent(syms.join(","))}`, { cache: "no-store" });
-      if (r.ok) { const j = await r.json(); Object.assign(live.quotes, j.quotes); live.at = j.at; applyLive(); }
+      const batches = [];
+      for (let i = 0; i < syms.length; i += 8) batches.push(syms.slice(i, i + 8));
+      const res = await Promise.all(batches.map(b =>
+        fetch(`api/quotes?s=${encodeURIComponent(b.join(","))}`, { cache: "no-store" }).then(r => r.ok ? r.json() : null).catch(() => null)));
+      for (const j of res) if (j?.quotes) { Object.assign(live.quotes, j.quotes); live.at = j.at; }
+      applyLive();
     } catch {} finally { live.busy = false; }
   }
   setInterval(() => marketOpen() && refreshLive(), 30000);
