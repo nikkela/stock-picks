@@ -52,6 +52,11 @@ def new_page(b, when, vp=(390, 844), dark=False, storage=None):
     pg.on("console", lambda m: errs.append(m.text) if m.type == "error" else None)
     pg.clock.install(time=when)
     pg.route("**/api/quotes**", handle)
+    def flow_route(route):
+        q = parse_qs(urlparse(route.request.url).query).get("s", [""])[0]
+        route.fulfill(status=200, content_type="application/json",
+                      body=json.dumps({"at": 1, "flow": {x: {"buyPct": 30 + (len(x) * 7) % 45, "volume": 100000, "candles": 40} for x in q.split(",") if x}}))
+    pg.route("**/api/flow**", flow_route)
     def pm_route(route):
         d = json.loads(json.dumps(pm)); d["picks"][2]["holdDays"] = 0; d["picks"][2]["timeframe"] = "Intraday"
         route.fulfill(status=200, content_type="application/json", body=json.dumps(d))
@@ -78,6 +83,12 @@ with sync_playwright() as p:
     check(ranks == sorted(ranks), f"cards sorted buy-first/SL-last: {ranks}")
     check("Buy zone" in st[0][1] and "Stop loss" in st[-1][1], "first card buy, last card SL")
     check(pg.locator(".paper-trade").count() == 0, "no paper-trade box anywhere")
+    check(pg.locator(".card .ring").count() == 0, "score ring removed from cards")
+    check(pg.locator(".card .flow-bar").count() == 15, f"buyers/sellers bar on every card ({pg.locator('.card .flow-bar').count()})")
+    lbl = pg.inner_text(".card .flow-lbl >> nth=0")
+    import re as _re
+    nums = list(map(int, _re.findall(r"(\d+)%", lbl)))
+    check(len(nums) == 2 and sum(nums) == 100, f"buyers + sellers = 100% ({lbl!r})")
     # chips filter
     chips = [c.inner_text() for c in pg.query_selector_all(".chip")]
     if len(chips) > 1:
@@ -96,6 +107,7 @@ with sync_playwright() as p:
     body = pg.inner_text("#sheetBody")
     check("Paper trade ·" not in body and "Paper Buy" in body, "sheet: no paper-trade box, has Paper Buy")
     check("Buy zone" in body, "sheet shows live status")
+    check("SCORE" in body.upper() and "Buyers" in body, "sheet shows score and buyers/sellers")
     # buy with double-click guard
     pg.click("#sheetPaperBuy"); pg.wait_for_timeout(500)
     check("QUANTITY" in pg.inner_text("#sheetBody").upper(), "buy sheet opens with quantity")
@@ -122,6 +134,8 @@ with sync_playwright() as p:
     # portfolio tab
     pg.click("[data-tab=portfolio]"); pg.wait_for_timeout(600)
     check(pg.locator(".pos").count() == 2, "portfolio shows 2 positions")
+    pg.wait_for_timeout(400)
+    check(pg.locator(".pos .flow-bar").count() == 2, "positions show buyers/sellers")
     txt = pg.inner_text(".pos >> nth=0")
     check("BUY PRICE" in txt.upper() and "LIVE PRICE" in txt.upper(), "position shows buy & live price")
     # typing survives refresh
@@ -216,7 +230,7 @@ with sync_playwright() as p:
         scenario = default_scenario()
         ctx, pg, errs = new_page(b, datetime(2026, 12, 10, 10, 30, tzinfo=IST), vp=vp, dark=dark,
                                  storage="localStorage.setItem('pf', JSON.stringify({v:1,start:20000,cash:9000,positions:[{id:1,sym:'%s',qty:5,buy:%s,time:Date.now(),sl:%s,t1:%s,t2:%s,setup:'x'}],closed:[],autoExit:true}));" % (order[1], picks[order[1]]["entry"], picks[order[1]]["sl"], picks[order[1]]["t1"], picks[order[1]]["t2"]))
-        over = pg.evaluate("[...document.querySelectorAll('.lv,.card,.live,.levels,.card-top,.budget')].filter(e=>e.scrollWidth>e.clientWidth+1).map(e=>e.className)")
+        over = pg.evaluate("[...document.querySelectorAll('.lv,.card,.live,.levels,.card-top,.budget,.card-foot,.flow')].filter(e=>e.scrollWidth>e.clientWidth+1).map(e=>e.className)")
         check(not over, f"no overflow at {vp}: {over[:4]}")
         hscroll = pg.evaluate("document.documentElement.scrollWidth > window.innerWidth + 1")
         check(not hscroll, f"no horizontal page scroll at {vp}")

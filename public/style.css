@@ -255,3 +255,20 @@ h1 { margin: 0; font-size: clamp(34px, 6vw, 48px); font-weight: 700; letter-spac
 .grp-go .grp-n { background: var(--green-bg); color: var(--green); }
 .grp-stop .grp-n { background: var(--red-bg); color: var(--red); }
 .grp-empty { opacity: .75; }
+
+/* Buyers vs sellers */
+.card-foot { gap: 10px; }
+.card-foot .tf { flex-shrink: 0; }
+.flow { flex: 1 1 auto; min-width: 0; max-width: 190px; }
+.flow-lbl { display: flex; justify-content: space-between; font-size: 12px; font-weight: 600; font-variant-numeric: tabular-nums; gap: 6px; white-space: nowrap; }
+.flow-bar { height: 6px; border-radius: 3px; background: var(--red); opacity: .9; margin-top: 3px; overflow: hidden; }
+.flow-bar i { display: block; height: 100%; background: var(--green); border-right: 2px solid var(--card); transition: width .6s cubic-bezier(.3,.7,.2,1); }
+.flow-wait { font-size: 12px; color: var(--muted); }
+.pos .flow, .sheet-flow { max-width: none; }
+.sheet-flow { margin-top: 14px; }
+.sheet-flow .flow-lbl { font-size: 14px; }
+.sheet-flow .flow-bar { height: 8px; }
+.kv4 { grid-template-columns: repeat(4, 1fr); }
+@media (max-width: 380px) { .kv4 { grid-template-columns: repeat(2, 1fr); } }
+.card-foot { flex-wrap: wrap; row-gap: 8px; }
+.card-foot .flow { flex: 1 1 160px; max-width: none; min-width: 160px; }

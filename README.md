@@ -44,6 +44,9 @@ Entry is **buy above the previous day's high**. Penny stocks (under ₹50) and i
 
 **Alerts**: turn them on in the app to get a phone notification on Buy zone, Target, SL and 3:15 PM exit. Alerts only arrive while the app is open (in the background is fine). Yahoo prices can lag by a few seconds to a few minutes.
 
+## Buyers vs Sellers
+Each card shows **Buyers % / Sellers %** for today, estimated from 5-minute candles (`functions/api/flow.js`, free, cached 60 seconds): each candle's volume is split by where it closed inside its high-low range. It's an estimate of buying or selling pressure, not exact order counts, since market depth isn't available for free. The setup score (1–99) is still used for ranking and is shown in each stock's detail screen.
+
 ## My Trades (manual paper account)
 A fixed **₹20,000** virtual wallet, saved on your phone:
 - Tap any pick → **Paper Buy**, then choose the quantity (−/+, 25%, 50%, Max) at the live price

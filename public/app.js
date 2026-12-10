@@ -82,7 +82,7 @@
       <div class="live" data-live="${esc(p.symbol)}" hidden></div>
       <div class="card-foot">
         <span class="tf">${esc(p.timeframe)}</span>
-        <span class="score"><span class="ring" style="--p:${p.score}"></span>${p.score}</span>
+        <div class="flow" data-flow="${esc(p.symbol)}">${flowHTML(flowData.map[p.symbol])}</div>
       </div>
     </button>`;
   }
@@ -124,8 +124,41 @@
     $("#budgetEdit").onclick = openPaperSheet;
     applyLive();
     refreshLive();
+    refreshFlow();
   }
 
+
+  /* ---------- buying vs selling pressure (estimated from today's 5-min candles) ---------- */
+  const flowData = { map: {}, at: 0, busy: false };
+  function flowHTML(f) {
+    if (!f || f.buyPct == null) return `<span class="flow-wait">Buyers / Sellers …</span>`;
+    const b = f.buyPct, s = 100 - b;
+    return `<div class="flow-lbl"><span class="up">Buyers ${b}%</span><span class="down">${s}% Sellers</span></div>
+      <div class="flow-bar" title="Estimated from today's volume: candles closing near their high count as buying"><i style="width:${b}%"></i></div>`;
+  }
+  function applyFlow() {
+    $$("[data-flow]").forEach(el => { const f = flowData.map[el.dataset.flow]; if (f) el.innerHTML = flowHTML(f); });
+  }
+  async function refreshFlow(force) {
+    const today = todayIST();
+    const syms = [...new Set([
+      ...["premarket", "openmarket"].flatMap(k => state.data[k]?.tradeDate === today ? state.data[k].picks.map(p => p.symbol) : []),
+      ...pf.positions.map(p => p.sym)])];
+    if (flowData.busy || !syms.length || document.hidden) return;
+    if (!force && !marketOpen() && flowData.at) return;
+    flowData.busy = true;
+    try {
+      const batches = [];
+      for (let i = 0; i < syms.length; i += 5) batches.push(syms.slice(i, i + 5));
+      const res = await Promise.all(batches.map(b =>
+        fetch(`api/flow?s=${encodeURIComponent(b.join(","))}`, { cache: "no-store" }).then(r => r.ok ? r.json() : null).catch(() => null)));
+      for (const j of res) if (j?.flow) for (const [k, v] of Object.entries(j.flow)) if (v && v.buyPct != null) flowData.map[k] = v;
+      flowData.at = Date.now();
+      applyFlow();
+    } catch {} finally { flowData.busy = false; }
+  }
+  setInterval(() => marketOpen() && refreshFlow(), 120000);
+  document.addEventListener("visibilitychange", () => !document.hidden && refreshFlow(true));
 
   /* ---------- live prices & decisions ---------- */
   const live = { quotes: {}, at: 0, prev: {}, alerts: false, busy: false };
@@ -419,6 +452,7 @@
           <div><span>Stop loss</span><b class="down">${p.sl ? inr(p.sl) : "—"}</b></div>
         </div>
         ${range != null ? `<div class="bar"><i style="width:${range.toFixed(0)}%"></i></div><div class="pos-lv"><span>SL ${inr(p.sl)}</span><span>T1 ${inr(p.t1)}</span><span>T2 ${inr(p.t2)}</span></div>` : ""}
+        <div class="flow" data-flow="${esc(p.sym)}" style="margin-top:12px">${flowHTML(flowData.map[p.sym])}</div>
         <button class="sell-btn" data-sell="${p.id}">Sell ${p.qty} @ ${inr(px)}</button></div>`;
     }).join("");
     const total = pf.cash + value, ret = (total / pf.start - 1) * 100;
@@ -561,7 +595,7 @@
 
   function render() {
     $("#list").innerHTML = '<div class="skeleton"></div><div class="skeleton"></div><div class="skeleton"></div>';
-    if (state.tab === "portfolio") { renderPortfolio(); refreshLive(true); }
+    if (state.tab === "portfolio") { renderPortfolio(); refreshLive(true); refreshFlow(true); }
     else state.tab === "history" ? renderHistory() : renderPicks(state.tab);
   }
 
@@ -600,7 +634,10 @@
         <div><span>🟦 Buy above</span><b style="color:var(--blue)">${inr(p.entry)}</b></div>
         <div><span>🛑 Stop loss</span><b class="down">${inr(p.sl)}<em>−${p.riskPct}%</em></b></div>
       </div>
-      <div class="kv">
+      <div class="flow sheet-flow" data-flow="${esc(p.symbol)}">${flowHTML(flowData.map[p.symbol])}</div>
+      <p class="tip" style="margin-top:4px">Buyers / Sellers is estimated from today's trading volume, not exact order counts.</p>
+      <div class="kv kv4">
+        <div><span>Score</span><b>${p.score}</b></div>
         <div><span>Risk:Reward</span><b>${esc(p.rr)}</b></div>
         <div><span>RSI</span><b>${p.rsi}</b></div>
         <div><span>Volume</span><b>${p.volRatio}×</b></div>
