@@ -14,10 +14,15 @@
 - [x] Offline support (service worker)
 - [x] Educational disclaimer
 
-## ⏳ Setup (you)
-- [ ] Settings → Actions → General → Workflow permissions → **Read and write** → Save
-- [ ] Actions → **Daily stock scan** → Run workflow → `premarket` (replaces the sample data)
-- [ ] Cloudflare Pages: connect this repo, build command empty, output directory `public`
+## ✅ Setup
+- [x] GitHub Actions saving scan results (works through the workflow's own permissions)
+- [x] First real pre-market scan (109 stocks scanned)
+- [x] Cloudflare Pages project `stock-picks`, live at https://stock-picks-85k.pages.dev
+
+## ⏳ One thing left (you)
+- [ ] Give Cloudflare's GitHub app access to this repo so every scan auto-updates the site:
+      github.com/settings/installations → Cloudflare Workers and Pages → Configure →
+      Repository access → add `stock-picks` → Save
 - [ ] Optional: add a custom domain in Cloudflare Pages
 
 ## 💡 Ideas for later
