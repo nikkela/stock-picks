@@ -231,3 +231,18 @@ h1 { margin: 0; font-size: clamp(34px, 6vw, 48px); font-weight: 700; letter-spac
 .pos .bar { margin-top: 12px; }
 .own { margin-top: 10px; padding: 8px 12px; border-radius: 12px; background: color-mix(in srgb, var(--blue) 12%, transparent); color: var(--blue); font-size: 14px; }
 .own b { font-variant-numeric: tabular-nums; }
+
+/* --- layout fixes: cards top-aligned, level boxes never overflow --- */
+.card { display: flex; flex-direction: column; justify-content: flex-start; align-items: stretch; height: 100%; }
+.card > * { width: 100%; }
+.card-foot { margin-top: auto; padding-top: 11px; }
+.list { align-items: stretch; }
+.lv { display: block; padding: 7px 10px; }
+.lv span { display: block; margin-bottom: 1px; }
+.lv b { display: block; font-size: 16px; overflow: hidden; text-overflow: ellipsis; }
+.live-top { align-items: flex-start; }
+.live-badge { flex: 1 1 auto; min-width: 0; }
+.live-pnl { flex: 0 0 auto; text-align: right; }
+.price { flex-shrink: 0; }
+.card-top > div:first-child { min-width: 0; }
+.sym { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
