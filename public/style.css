@@ -222,3 +222,12 @@ h1 { margin: 0; font-size: clamp(34px, 6vw, 48px); font-weight: 700; letter-spac
 .sell-btn:active { opacity: .7; }
 #toast { position: fixed; left: 50%; bottom: calc(24px + env(safe-area-inset-bottom)); transform: translate(-50%, 140%); background: var(--text); color: var(--bg); padding: 12px 18px; border-radius: 980px; font-size: 15px; font-weight: 600; z-index: 60; transition: transform .35s cubic-bezier(.2,.8,.2,1); white-space: nowrap; box-shadow: 0 8px 24px rgba(0,0,0,.2); }
 #toast.show { transform: translate(-50%, 0); }
+
+.pos-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 6px; margin-top: 12px; }
+.pos-grid div { background: var(--bg); border-radius: 11px; padding: 8px 10px; }
+.pos-grid span { display: block; font-size: 11px; color: var(--muted); font-weight: 600; text-transform: uppercase; letter-spacing: .03em; }
+.pos-grid b { font-size: 15px; font-variant-numeric: tabular-nums; }
+.pl-big { display: block; font-size: 20px; font-weight: 700; font-variant-numeric: tabular-nums; }
+.pos .bar { margin-top: 12px; }
+.own { margin-top: 10px; padding: 8px 12px; border-radius: 12px; background: color-mix(in srgb, var(--blue) 12%, transparent); color: var(--blue); font-size: 14px; }
+.own b { font-variant-numeric: tabular-nums; }

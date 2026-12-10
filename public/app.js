@@ -78,6 +78,7 @@
         <div class="lv tg"><span>Target 1</span><b>${inr(p.t1)}</b></div>
         <div class="lv tg"><span>Target 2</span><b>${inr(p.t2)}</b></div>
       </div>
+      ${(() => { const own = pf.positions.filter(x => x.sym === p.symbol); if (!own.length) return ""; const q = own.reduce((s, x) => s + x.qty, 0), avg = own.reduce((s, x) => s + x.qty * x.buy, 0) / q; return `<div class="own">💼 You own <b>${q}</b> · bought at <b>${inr(avg)}</b></div>`; })()}
       <div class="live" data-live="${esc(p.symbol)}" hidden></div>
       <div class="card-foot">
         <span class="tf">${esc(p.timeframe)}</span>
@@ -363,8 +364,16 @@
       invested += p.qty * p.buy; value += v;
       const range = p.sl && p.t2 ? Math.max(0, Math.min(100, (px - p.sl) / (p.t2 - p.sl) * 100)) : null;
       return `<div class="pos">
-        <div class="card-top"><div><div class="sym">${esc(p.sym)}</div><div class="setup">${p.qty} × ${inr(p.buy)} · ${esc(p.setup)}</div></div>
-          <div class="price"><b>${inr(px)}</b><span class="chg ${pl >= 0 ? "up" : "down"}">${rsSigned(pl)} · ${pct(plp)}</span></div></div>
+        <div class="card-top"><div><div class="sym">${esc(p.sym)}</div><div class="setup">${esc(p.setup)} · bought ${new Date(p.time).toLocaleString("en-IN", { day: "numeric", month: "short", hour: "numeric", minute: "2-digit", timeZone: "Asia/Kolkata" })}</div></div>
+          <div class="price"><span class="pl-big ${pl >= 0 ? "up" : "down"}">${rsSigned(pl)}</span><span class="chg ${pl >= 0 ? "up" : "down"}">${pct(plp)}</span></div></div>
+        <div class="pos-grid">
+          <div><span>Buy price</span><b>${inr(p.buy)}</b></div>
+          <div><span>Live price</span><b class="${px >= p.buy ? "up" : "down"}">${inr(px)}</b></div>
+          <div><span>Qty</span><b>${p.qty}</b></div>
+          <div><span>Invested</span><b>${rs(p.qty * p.buy)}</b></div>
+          <div><span>Value now</span><b>${rs(v)}</b></div>
+          <div><span>Stop loss</span><b class="down">${p.sl ? inr(p.sl) : "—"}</b></div>
+        </div>
         ${range != null ? `<div class="bar"><i style="width:${range.toFixed(0)}%"></i></div><div class="pos-lv"><span>SL ${inr(p.sl)}</span><span>T1 ${inr(p.t1)}</span><span>T2 ${inr(p.t2)}</span></div>` : ""}
         <button class="sell-btn" data-sell="${p.id}">Sell ${p.qty} @ ${inr(px)}</button></div>`;
     }).join("");
@@ -563,6 +572,7 @@
       <h3 style="margin:18px 0 0;font-size:17px">Why this stock</h3>
       <ul class="why">${p.reasons.map(r => `<li>${esc(r)}</li>`).join("")}</ul>
       <p class="tip">Buy only if price trades above the entry level. Book part profit at Target 1 and move stop loss to cost. ${p.holdDays === 0 ? "Exit by 3:15 PM if no target or SL hits." : `Exit if no target within ${p.holdDays} trading days.`}</p>
+      ${(() => { const own = pf.positions.filter(x => x.sym === p.symbol); if (!own.length) return ""; const q = own.reduce((s, x) => s + x.qty, 0), avg = own.reduce((s, x) => s + x.qty * x.buy, 0) / q, px = ltp(p.symbol) ?? avg; return `<div class="own" style="margin-top:14px">💼 You own <b>${q}</b> · bought at <b>${inr(avg)}</b> · now ${inr(px)} · <span class="${px >= avg ? "up" : "down"}">${rsSigned(q * (px - avg))}</span></div>`; })()}
       <button class="primary buy-btn" id="sheetPaperBuy">📒 Paper Buy · ${rs(pf.cash)} cash</button>
       <button class="primary secondary" onclick="window.open('https://www.tradingview.com/chart/?symbol=NSE:${encodeURIComponent(p.symbol)}','_blank')">Open Chart</button>
       <button class="link" id="closeSheet">Done</button>`;
