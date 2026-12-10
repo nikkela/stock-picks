@@ -454,6 +454,25 @@ def run_eod():
     write_json("history.json", summarize(hist))
 
 
+def run_auto():
+    """Pick the right job for the current IST time, so late, missed or extra runs are safe."""
+    now = now_ist()
+    m = now.hour * 60 + now.minute
+    weekend = now.weekday() >= 5
+    if weekend or m >= 15 * 60 + 30:
+        print("auto: after close -> track record + next day's picks")
+        run_eod()
+        run_premarket()
+    elif m < 9 * 60 + 15:
+        print("auto: before open -> pre-market picks")
+        run_premarket()
+    elif m <= 11 * 60 + 30:
+        print("auto: morning session -> opening range breakout picks")
+        run_openmarket()
+    else:
+        print("auto: mid-day -> nothing to do (picks and live prices already running)")
+
+
 if __name__ == "__main__":
-    mode = next((a for a in sys.argv[1:] if not a.startswith("--")), "premarket")
-    {"premarket": run_premarket, "openmarket": run_openmarket, "eod": run_eod}[mode]()
+    mode = next((a for a in sys.argv[1:] if not a.startswith("--")), "auto")
+    {"premarket": run_premarket, "openmarket": run_openmarket, "eod": run_eod, "auto": run_auto}[mode]()

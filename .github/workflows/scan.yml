@@ -2,19 +2,23 @@ name: Daily stock scan
 
 on:
   schedule:
-    # Times are UTC. IST = UTC + 5:30. Mon–Fri only.
-    - cron: "0 3 * * 1-5"    # 8:30 AM IST  -> pre-market picks
-    - cron: "7,37 4-5 * * 1-5"  # 9:37, 10:07, 10:37, 11:07 AM IST -> breakout picks
-    - cron: "20 10 * * 1-5"  # 3:50 PM IST  -> update track record
-  push:                      # re-scan when the screener or this workflow changes
+    # Times are UTC (IST = UTC + 5:30). Every run uses "auto" mode, which picks the
+    # right job for the current time, so extra or late runs are harmless.
+    # GitHub sometimes skips scheduled runs, so each job has backup times.
+    - cron: "0,40 3 * * 1-5"         # 8:30, 9:10 AM IST  -> pre-market picks
+    - cron: "7,37 4-5 * * 1-5"       # 9:37 ... 11:07 AM  -> after-open breakout picks
+    - cron: "20,50 10 * * 1-5"       # 3:50, 4:20 PM      -> track record + next day's picks
+    - cron: "15 12 * * 1-5"          # 5:45 PM            -> backup
+    - cron: "45 14 * * 1-5"          # 8:15 PM            -> backup
+  push:                              # re-run when the screener or this workflow changes
     branches: [main]
     paths: ["scripts/**", ".github/workflows/scan.yml"]
   workflow_dispatch:
     inputs:
       mode:
-        description: "premarket / openmarket / eod"
+        description: "auto / premarket / openmarket / eod"
         required: true
-        default: premarket
+        default: auto
 
 permissions:
   contents: write
@@ -36,29 +40,14 @@ jobs:
 
       - run: pip install -r requirements.txt
 
-      - name: Pick mode
-        id: mode
-        run: |
-          if [ "${{ github.event_name }}" = "push" ]; then
-            echo "mode=premarket" >> $GITHUB_OUTPUT
-          elif [ "${{ github.event_name }}" = "workflow_dispatch" ]; then
-            echo "mode=${{ inputs.mode }}" >> $GITHUB_OUTPUT
-          elif [ "${{ github.event.schedule }}" = "0 3 * * 1-5" ]; then
-            echo "mode=premarket" >> $GITHUB_OUTPUT
-          elif [ "${{ github.event.schedule }}" = "7,37 4-5 * * 1-5" ]; then
-            echo "mode=openmarket" >> $GITHUB_OUTPUT
-          else
-            echo "mode=eod" >> $GITHUB_OUTPUT
-          fi
-
       - name: Run screener
-        run: python scripts/screener.py ${{ steps.mode.outputs.mode }}
+        run: python scripts/screener.py ${{ inputs.mode || 'auto' }}
 
       - name: Save results
         run: |
           git config user.name "stock-bot"
           git config user.email "actions@users.noreply.github.com"
           git add public/data
-          git diff --cached --quiet || git commit -m "data: ${{ steps.mode.outputs.mode }} $(TZ=Asia/Kolkata date '+%d %b %Y %H:%M')"
+          git diff --cached --quiet || git commit -m "data: $(TZ=Asia/Kolkata date '+%d %b %Y %H:%M')"
           git pull --rebase
           git push

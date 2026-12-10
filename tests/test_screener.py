@@ -142,3 +142,22 @@ def test_premarket_drops_partial_candle(tmp_path, monkeypatch):
         assert out["tradeDate"] == str(today)
     else:
         assert out["tradeDate"] == str(sc.next_trading_day(today))
+
+
+@pytest.mark.parametrize("when,expected", [
+    ("2026-12-10 08:30", ["premarket"]),
+    ("2026-12-10 10:07", ["openmarket"]),
+    ("2026-12-10 13:00", []),
+    ("2026-12-10 16:45", ["eod", "premarket"]),
+    ("2026-12-12 11:00", ["eod", "premarket"]),     # Saturday
+])
+def test_auto_mode_routes_by_time(monkeypatch, when, expected):
+    from datetime import datetime
+    calls = []
+    monkeypatch.setattr(sc, "run_eod", lambda: calls.append("eod"))
+    monkeypatch.setattr(sc, "run_premarket", lambda: calls.append("premarket"))
+    monkeypatch.setattr(sc, "run_openmarket", lambda: calls.append("openmarket"))
+    t = datetime.fromisoformat(when).replace(tzinfo=sc.IST)
+    monkeypatch.setattr(sc, "now_ist", lambda: t)
+    sc.run_auto()
+    assert calls == expected

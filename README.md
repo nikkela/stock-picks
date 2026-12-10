@@ -12,7 +12,7 @@ An Apple-style web app that shows **10–15 NSE stock setups every trading day**
 |---|---|---|
 | 8:30 AM | **Pre-market**: scans the previous day's daily candles | `public/data/premarket.json` (up to 15 picks) |
 | 9:37, 10:07, 10:37, 11:07 AM | **After open**: 15-minute Opening Range Breakout on 5-minute candles | `public/data/openmarket.json` (up to 10 picks) |
-| 3:50 PM | **Track record**: checks whether each pick hit its target or stop loss | `public/data/history.json` |
+| 3:50 PM (backups 4:20, 5:45, 8:15) | **Track record + next day's picks**: checks whether each pick hit its target or stop loss | `public/data/history.json` |
 
 GitHub can start scheduled runs 5–20 minutes late. You can also start a scan by hand: **Actions → Daily stock scan → Run workflow**.
 
