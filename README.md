@@ -44,7 +44,17 @@ Entry is **buy above the previous day's high**. Penny stocks (under ₹50) and i
 
 **Alerts**: turn them on in the app to get a phone notification on Buy zone, Target, SL and 3:15 PM exit. Alerts only arrive while the app is open (in the background is fine). Yahoo prices can lag by a few seconds to a few minutes.
 
-## Paper trading
+## My Trades (manual paper account)
+A fixed **₹20,000** virtual wallet, saved on your phone:
+- Tap any pick → **Paper Buy**, then choose the quantity (−/+, 25%, 50%, Max) at the live price
+- Buy **any NSE stock** by typing its symbol
+- Open positions show live price, ₹ and % P&L, and an SL → target bar, with a **Sell** button
+- Optional auto-sell at SL, Target 2 or 3:15 PM (intraday), with an alert at Target 1
+- Closed trades history; **Reset** returns you to ₹20,000
+
+Picks re-sort live: 🟢 Buy zone first, then in trade, targets, waiting, don't chase, and 🛑 SL last.
+
+## Paper trading (automatic model)
 In **Track Record → Edit amounts**, set your total capital (default ₹20,000) and how many trades to hold at a time (default 4, so ₹5,000 each). Triggered picks are bought in score order. When all slots are busy, new picks are skipped until a trade closes:
 - Each pick's detail sheet shows quantity, amount invested, max loss, profit at T1 and T2, and live ₹ P&L
 - Track Record shows portfolio value, return %, booked and open P&L, and ₹ result per trade
