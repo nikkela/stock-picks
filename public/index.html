@@ -1,0 +1,98 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <title>Stock Picks – Daily NSE Screener</title>
+  <meta name="description" content="Daily NSE stock screener: 10–15 setups with entry, stop loss, targets and time frame. Educational use only.">
+  <meta name="theme-color" content="#f5f5f7" media="(prefers-color-scheme: light)">
+  <meta name="theme-color" content="#000000" media="(prefers-color-scheme: dark)">
+  <link rel="manifest" href="manifest.json">
+  <link rel="icon" href="icons/icon.svg" type="image/svg+xml">
+  <link rel="apple-touch-icon" href="icons/icon-180.png">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-status-bar-style" content="default">
+  <meta name="apple-mobile-web-app-title" content="Stock Picks">
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+  <header class="nav">
+    <div class="nav-inner">
+      <div class="brand">
+        <img src="icons/icon.svg" alt="" width="28" height="28">
+        <span>Stock Picks</span>
+      </div>
+      <button id="installBtn" class="pill-btn" hidden>
+        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3v12m0 0l-5-5m5 5l5-5M5 21h14"/></svg>
+        Get App
+      </button>
+    </div>
+  </header>
+
+  <main class="wrap">
+    <section class="hero">
+      <p class="eyebrow" id="dateLine">Loading…</p>
+      <h1>Today's Picks</h1>
+      <div class="status-row">
+        <span class="status" id="mktStatus"><i></i><b>—</b></span>
+        <span class="status mood" id="mood">—</span>
+      </div>
+    </section>
+
+    <div id="demoNote" class="note" hidden>
+      Showing <b>sample data</b>. Real picks will appear after the first scheduled scan runs.
+    </div>
+
+    <div class="segmented" role="tablist">
+      <button role="tab" class="seg active" data-tab="premarket">Pre‑Market</button>
+      <button role="tab" class="seg" data-tab="openmarket">After Open</button>
+      <button role="tab" class="seg" data-tab="history">Track Record</button>
+      <span class="seg-glider"></span>
+    </div>
+
+    <div class="toolbar" id="toolbar">
+      <div class="chips" id="chips"></div>
+      <button class="ghost-btn" id="downloadCsv" title="Download today's list">
+        <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3v12m0 0l-5-5m5 5l5-5M5 21h14"/></svg>
+        CSV
+      </button>
+    </div>
+
+    <p class="meta" id="meta"></p>
+    <section id="list" class="list" aria-live="polite"></section>
+
+    <section class="disclaimer">
+      <h3>Please read</h3>
+      <p>These are <b>automated, rules-based screener results for education only</b> — not investment advice or a recommendation to buy or sell. Prices come from free, delayed sources and can be wrong. Always confirm on your broker's live chart, use the stop loss, and risk only what you can afford to lose. Consult a SEBI-registered adviser before investing.</p>
+    </section>
+    <footer class="foot">Made with care by AbSabOnline</footer>
+  </main>
+
+  <!-- Detail bottom sheet -->
+  <div class="sheet-backdrop" id="backdrop"></div>
+  <div class="sheet" id="sheet" role="dialog" aria-modal="true" aria-labelledby="sheetTitle">
+    <div class="grabber"></div>
+    <div id="sheetBody"></div>
+  </div>
+
+  <!-- Install sheet -->
+  <div class="sheet" id="installSheet" role="dialog" aria-modal="true">
+    <div class="grabber"></div>
+    <div class="install">
+      <img src="icons/icon-180.png" alt="" width="72" height="72">
+      <h2>Install Stock Picks</h2>
+      <p id="installText">Get today's picks in one tap from your home screen.</p>
+      <ol id="iosSteps" hidden>
+        <li>Tap the <b>Share</b> button <span class="ios-share">⬆︎</span> in Safari</li>
+        <li>Choose <b>Add to Home Screen</b></li>
+        <li>Tap <b>Add</b></li>
+      </ol>
+      <button class="primary" id="installNow">Install</button>
+      <button class="link" id="installLater">Not now</button>
+    </div>
+  </div>
+
+  <script src="app.js"></script>
+</body>
+</html>
