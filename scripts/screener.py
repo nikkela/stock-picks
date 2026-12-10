@@ -38,6 +38,13 @@ def now_ist():
     return datetime.now(IST)
 
 
+def next_trading_day(d):
+    d += timedelta(days=1)
+    while d.weekday() >= 5:
+        d += timedelta(days=1)
+    return d
+
+
 def load_symbols():
     lines = (ROOT / "scripts" / "stocks.txt").read_text().splitlines()
     return [s.strip().upper() for s in lines if s.strip() and not s.startswith("#")]
@@ -241,6 +248,11 @@ def run_premarket():
     syms = load_symbols()
     daily = fetch_daily(syms)
     print(f"fetched {len(daily)}/{len(syms)} symbols")
+    now = now_ist()
+    after_close = now.hour * 60 + now.minute >= 15 * 60 + 30
+    if not after_close:   # use completed candles only: drop today's live/partial bar
+        daily = {s: d.iloc[:-1] if len(d) and d.index[-1].date() == now.date() else d for s, d in daily.items()}
+    trade_date = next_trading_day(now.date()) if after_close else now.date()
     picks = [p for s, d in daily.items() if (p := evaluate(s, d))]
     picks.sort(key=lambda p: p["score"], reverse=True)
     picks = picks[:MAX_PICKS]
@@ -248,7 +260,7 @@ def run_premarket():
     out = {
         "generatedAt": now_ist().isoformat(timespec="minutes"),
         "basedOn": last_bar,
-        "tradeDate": now_ist().strftime("%Y-%m-%d"),
+        "tradeDate": trade_date.strftime("%Y-%m-%d"),
         "scanned": len(daily),
         "market": market_mood(daily),
         "picks": picks,
