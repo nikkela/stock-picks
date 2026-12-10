@@ -169,14 +169,17 @@
       s = { k: "weak", icon: "↘️", text: "Back below entry — hold only above SL", cls: "warn" };
     }
     if (intraday && triggered && m >= 915 && !["sl", "t2"].includes(s.k)) {
-      s = { k: "exit", icon: "🕒", text: "3:15 PM — exit intraday position", cls: "warn" };
+      s = m < 930 ? { k: "exit", icon: "🕒", text: "3:15 PM — exit intraday position", cls: "warn" }
+                  : { k: "exit", icon: "🕒", text: "Day over — intraday trade closed", cls: "neutral" };
     }
-    return { ...s, price, pnl, triggered, toTarget, qty: qtyFor(p.entry), entry: p.entry, chg: q.prevClose ? ((price / q.prevClose) - 1) * 100 : null };
+    const own = pf.positions.filter(x => x.sym === p.symbol);
+    const ownPnl = own.length ? own.reduce((sum, x) => sum + x.qty * (price - x.buy), 0) : null;
+    return { ...s, price, pnl, triggered, toTarget, ownPnl, entry: p.entry, chg: q.prevClose ? ((price / q.prevClose) - 1) * 100 : null };
   }
 
   function liveHTML(d) {
     return `<div class="live-top"><span class="live-badge ${d.cls}">${d.icon} ${esc(d.text)}</span>
-      ${d.triggered ? `<span class="live-pnl ${d.pnl >= 0 ? "up" : "down"}">${pct(d.pnl)}${d.qty ? `<small>${rsSigned(d.qty * (d.price - d.entry))}</small>` : ""}</span>` : ""}</div>
+      ${d.triggered ? `<span class="live-pnl ${d.pnl >= 0 ? "up" : "down"}">${pct(d.pnl)}${d.ownPnl != null ? `<small>You ${rsSigned(d.ownPnl)}</small>` : ""}</span>` : ""}</div>
       <div class="bar" title="Stop loss → Target 2"><i style="width:${d.toTarget.toFixed(0)}%"></i></div>`;
   }
 
@@ -291,7 +294,12 @@
     const price = q.price;
     const maxQty = Math.floor(pf.cash / price);
     let qty = Math.min(maxQty, Math.max(1, Math.floor(Math.min(pf.cash, perTrade()) / price)));
-    const sl = pick?.sl ?? null, t1 = pick?.t1 ?? null, t2 = pick?.t2 ?? null;
+    let sl = pick?.sl ?? null, t1 = pick?.t1 ?? null, t2 = pick?.t2 ?? null;
+    let levelNote = "";
+    if (pick && (price <= sl || price >= t2)) {      // auto-exit would fire instantly: don't attach levels
+      levelNote = price <= sl ? `⚠️ Price is already below the stop loss ${inr(sl)} — this pick is not valid today.` : `⚠️ Price is already above Target 2 ${inr(t2)} — the move is over.`;
+      sl = t1 = t2 = null;
+    }
     const draw = () => {
       $("#bQty").textContent = qty;
       $("#bCost").textContent = inr(qty * price);
@@ -310,7 +318,7 @@
         <div><span>Cash left</span><b id="bLeft"></b></div>
         <div><span>Risk to SL</span><b class="down" id="bRisk"></b></div>
       </div>
-      ${pick ? `<p class="tip">Auto exit at SL ${inr(sl)} or Target 2 ${inr(t2)} · alert at Target 1 ${inr(t1)}${pick.holdDays === 0 ? " · intraday: auto exit 3:15 PM" : ""}</p>` : `<p class="tip">No SL/target for a manual pick. Sell any time from My Trades.</p>`}
+      ${levelNote ? `<p class="note">${levelNote} No auto stop loss / target will be set.</p>` : pick ? `<p class="tip">Auto exit at SL ${inr(sl)} or Target 2 ${inr(t2)} · alert at Target 1 ${inr(t1)}${pick.holdDays === 0 ? " · intraday: auto exit 3:15 PM" : ""}</p>` : `<p class="tip">No SL/target for a manual pick. Sell any time from My Trades.</p>`}
       <button class="primary buy-btn" id="bGo">Buy ${esc(sym)}</button>`}
       <button class="link" id="closeSheet">Cancel</button>`;
     $("#closeSheet").onclick = closeSheets;
@@ -319,13 +327,16 @@
     $("#bPlus").onclick = () => { qty = Math.min(maxQty, qty + 1); draw(); };
     $$(".presets .chip", $("#sheetBody")).forEach(c => c.onclick = () => { qty = Math.max(1, Math.floor(maxQty * Number(c.dataset.f))); draw(); });
     draw();
+    let done = false;
     $("#bGo").onclick = () => {
-      if (qty < 1 || qty * price > pf.cash + 0.01) return;
+      if (done || qty < 1 || qty * price > pf.cash + 0.01) return;
+      done = true; $("#bGo").disabled = true;
       pf.cash -= qty * price;
       pf.positions.push({ id: Date.now(), sym, qty, buy: price, time: Date.now(), sl, t1, t2, intraday: pick?.holdDays === 0, setup: pick?.setupLabel || "Manual", t1Alerted: false });
+      pf.cash = Math.round(pf.cash * 100) / 100;
       savePf(); closeSheets();
       toast(`Bought ${qty} ${sym} @ ${inr(price)}`);
-      if (state.tab === "portfolio") renderPortfolio();
+      if (state.tab === "portfolio") renderPortfolio(); else if (state.tab !== "history") renderPicks(state.tab);
     };
   }
 
@@ -333,7 +344,7 @@
     const i = pf.positions.findIndex(p => p.id === id); if (i < 0) return;
     const p = pf.positions[i];
     pf.positions.splice(i, 1);
-    pf.cash += p.qty * price;
+    pf.cash = Math.round((pf.cash + p.qty * price) * 100) / 100;
     const pnl = p.qty * (price - p.buy);
     pf.closed.unshift({ ...p, sell: price, sellTime: Date.now(), pnl, reason });
     pf.closed = pf.closed.slice(0, 200);
@@ -356,6 +367,7 @@
 
   function renderPortfolio() {
     if (state.tab !== "portfolio") return;
+    const inp = $("#buySym"), typed = inp?.value || "", hadFocus = inp && document.activeElement === inp;
     $("#toolbar").hidden = true; $("#demoNote").hidden = true;
     $("#meta").textContent = pf.positions.length ? "Prices refresh every 30 sec in market hours" : "";
     let invested = 0, value = 0;
@@ -398,7 +410,9 @@
       <h3 class="sec">Open positions ${pf.positions.length ? `<span>${pf.positions.length}</span>` : ""}</h3>
       ${rows || `<div class="empty"><b>No open trades</b>Tap a pick, then <b>Paper Buy</b> — or type any stock above.</div>`}
       ${hist ? `<h3 class="sec">Closed trades</h3><div class="table">${hist}</div>` : ""}`;
-    $("#buyAny").onsubmit = e => { e.preventDefault(); openBuySheet($("#buySym").value); };
+    if (typed) $("#buySym").value = typed;
+    if (hadFocus) { const i = $("#buySym"); i.focus(); i.setSelectionRange(typed.length, typed.length); }
+    $("#buyAny").onsubmit = e => { e.preventDefault(); const v = $("#buySym").value; $("#buySym").value = ""; openBuySheet(v); };
     $("#pfAuto").onchange = e => { pf.autoExit = e.target.checked; savePf(); };
     $$("[data-sell]").forEach(b => b.onclick = async () => {
       const p = pf.positions.find(x => x.id === Number(b.dataset.sell)); if (!p) return;
@@ -554,16 +568,6 @@
         <div><span>🟦 Buy above</span><b style="color:var(--blue)">${inr(p.entry)}</b></div>
         <div><span>🛑 Stop loss</span><b class="down">${inr(p.sl)}<em>−${p.riskPct}%</em></b></div>
       </div>
-      ${(() => { const q = qtyFor(p.entry); return q ? `<div class="paper-trade">
-        <div class="paper-head"><span>📒 Paper trade · ${rs(perTrade())}</span><button class="ghost-btn" id="sheetPaperEdit">Edit</button></div>
-        <div class="paper-grid">
-          <div><span>Qty</span><b>${q}</b></div>
-          <div><span>Invest</span><b>${rs(q * p.entry)}</b></div>
-          <div><span>Max loss</span><b class="down">${rs(q * (p.sl - p.entry))}</b></div>
-          <div><span>At T1</span><b class="up">${rsSigned(q * (p.t1 - p.entry))}</b></div>
-          <div><span>At T2</span><b class="up">${rsSigned(q * (p.t2 - p.entry))}</b></div>
-          <div><span>Live P&amp;L</span><b id="sheetLivePnl">—</b></div>
-        </div></div>` : `<p class="tip">Paper amount ${rs(perTrade())} is less than 1 share (${inr(p.entry)}).</p>`; })()}
       <div class="kv">
         <div><span>Risk:Reward</span><b>${esc(p.rr)}</b></div>
         <div><span>RSI</span><b>${p.rsi}</b></div>
@@ -577,12 +581,7 @@
       <button class="primary secondary" onclick="window.open('https://www.tradingview.com/chart/?symbol=NSE:${encodeURIComponent(p.symbol)}','_blank')">Open Chart</button>
       <button class="link" id="closeSheet">Done</button>`;
     $("#closeSheet").onclick = closeSheets;
-    const spe = $("#sheetPaperEdit"); if (spe) spe.onclick = openPaperSheet;
     $("#sheetPaperBuy").onclick = () => openBuySheet(p.symbol, p);
-    const lr = state.data[state.tab]?.tradeDate === todayIST() && decide(p, live.quotes[p.symbol]);
-    const lp = $("#sheetLivePnl");
-    if (lp && lr && lr.triggered) { const v = qtyFor(p.entry) * (lr.price - p.entry); lp.textContent = rsSigned(v); lp.className = v >= 0 ? "up" : "down"; }
-    else if (lp) lp.textContent = "Not bought";
     openSheet($("#sheet"));
   });
 
@@ -638,7 +637,7 @@
   const t = istNow(), m = t.getHours() * 60 + t.getMinutes();
   render();
   if (m >= 580 && m < 930 && t.getDay() > 0 && t.getDay() < 6) {
-    load("openmarket").then(d => { if (d?.picks?.length && d.tradeDate === t.toISOString().slice(0, 10) && state.tab === "premarket") $$(".seg")[1].click(); });
+    load("openmarket").then(d => { if (d?.picks?.length && d.tradeDate === todayIST() && state.tab === "premarket") $$(".seg")[1].click(); });
   }
   // refresh data every 5 minutes while open
   setInterval(() => { state.data = {}; render(); }, 300000);

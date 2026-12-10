@@ -21,6 +21,16 @@
 - [x] My Trades: ₹20,000 paper wallet, buy any stock, choose qty, sell, auto-exit at SL/T2/3:15
 - [x] After-open scan repeated at 9:37, 10:07, 10:37 and 11:07 AM
 
+## ✅ Tested & fixed (10 Dec)
+- [x] Track record: replays 5-min candles so a low BEFORE entry isn't counted as SL (after-open picks were always "SL hit")
+- [x] Entry candle: dip while price climbs to entry no longer counts as SL
+- [x] "Buy any stock" box no longer clears while typing
+- [x] Double-tap Buy can't buy twice; buying a pick already below SL / above T2 warns and sets no auto-exit
+- [x] "You own" badge shows right after buying; card ₹ P&L shows only your own position
+- [x] Removed the model "Paper trade" box from the stock sheet
+- [x] Intraday status after market close shows "Day over"
+- [x] Tests: 13 screener tests (tests/test_screener.py, run by GitHub on every change) + 60-check app test (tests/e2e_app.py)
+
 ## ✅ Setup
 - [x] GitHub Actions saving scan results (works through the workflow's own permissions)
 - [x] First real pre-market scan (109 stocks scanned)

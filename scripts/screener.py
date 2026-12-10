@@ -127,11 +127,11 @@ def fetch_daily(symbols):
     return _split(raw, symbols)
 
 
-def fetch_intraday(symbols, daily=None):
+def fetch_intraday(symbols, daily=None, period="1d"):
     if DEMO:
-        return demo_intraday(symbols, daily)
+        return demo_intraday(symbols, daily) if daily is not None else {}
     import yfinance as yf
-    raw = yf.download([f"{s}.NS" for s in symbols], period="1d", interval="5m",
+    raw = yf.download([f"{s}.NS" for s in symbols], period=period, interval="5m",
                       group_by="ticker", auto_adjust=False, progress=False, threads=True)
     out = _split(raw, symbols)
     for s, df in out.items():
@@ -334,6 +334,7 @@ def add_to_history(picks, trade_date, source):
             "date": trade_date, "symbol": p["symbol"], "source": source, "setup": p["setupLabel"],
             "holdDays": p["holdDays"], "entry": p["entry"], "sl": p["sl"], "t1": p["t1"], "t2": p["t2"],
             "status": "pending", "triggered": False, "daysOpen": 0, "pnlPct": None,
+            "from": now_ist().strftime("%H:%M") if source == "openmarket" else "09:15",
         })
     hist["trades"] = hist["trades"][-600:]
     write_json("history.json", summarize(hist))
@@ -351,47 +352,105 @@ def summarize(hist):
     return hist
 
 
+def walk_bars(bars, t, trig):
+    """Replay candles in time order. Returns (trig, result, last_close).
+    result is (status, exit_price) when SL/target is hit, else None.
+    Within one candle the stop loss is checked first (conservative)."""
+    last = None
+    for _, b in bars.iterrows():
+        entry_bar = False
+        if not trig:
+            if b["High"] < t["entry"]:
+                continue
+            trig, entry_bar = True, True
+        # on the candle that triggers the entry, a low reached while the price was still
+        # climbing up to the entry doesn't count: only a close below the SL does
+        sl_hit = (b["Close"] <= t["sl"]) if (entry_bar and b["Open"] < t["entry"]) else (b["Low"] <= t["sl"])
+        if sl_hit:
+            return trig, ("sl", t["sl"]), b["Close"]
+        if b["High"] >= t["t2"]:
+            return trig, ("target2", t["t2"]), b["Close"]
+        if b["High"] >= t["t1"]:
+            return trig, ("target1", t["t1"]), b["Close"]
+        last = b["Close"]
+    return trig, None, last
+
+
+def evaluate_trade(t, daily_df, intra_df=None):
+    """Update one tracked trade from daily candles, using 5-min candles when available
+    so the order of events inside a day is respected (entry before SL/target)."""
+    days = daily_df[daily_df.index.strftime("%Y-%m-%d") >= t["date"]]
+    if t["source"] == "openmarket":
+        days = days.iloc[:1]
+    status, trig, pnl, n = "pending", False, None, 0
+    trigger_window = 0 if t["holdDays"] == 0 else 1     # swing/BTST may trigger next day too
+    for i, (ts, drow) in enumerate(days.iterrows()):
+        n = i + 1
+        day = ts.strftime("%Y-%m-%d")
+        bars = None
+        if intra_df is not None and len(intra_df):
+            bars = intra_df[intra_df.index.strftime("%Y-%m-%d") == day]
+            if i == 0:
+                bars = bars[bars.index.strftime("%H:%M") >= t.get("from", "09:15")]
+            if not len(bars):
+                bars = None
+        if bars is None:
+            bars = days.iloc[i:i + 1]
+            if i == 0 and t["source"] == "openmarket":
+                # no intraday data: the daily low may come from before the signal, so
+                # only trust a stop loss if the close is also below it
+                b = drow
+                trig = trig or b["High"] >= t["entry"]
+                if trig:
+                    if b["High"] >= t["t2"]:
+                        status, pnl = "target2", (t["t2"] / t["entry"] - 1) * 100
+                    elif b["High"] >= t["t1"]:
+                        status, pnl = "target1", (t["t1"] / t["entry"] - 1) * 100
+                    elif b["Close"] <= t["sl"]:
+                        status, pnl = "sl", (t["sl"] / t["entry"] - 1) * 100
+                    else:
+                        status, pnl = "expired", (b["Close"] / t["entry"] - 1) * 100
+                else:
+                    status = "not_triggered"
+                break
+        trig, res, last = walk_bars(bars, t, trig)
+        if res:
+            status, pnl = res[0], (res[1] / t["entry"] - 1) * 100
+            break
+        if not trig:
+            if i >= trigger_window:
+                status = "not_triggered"
+                break
+            continue
+        status, pnl = "open", ((last if last is not None else drow["Close"]) / t["entry"] - 1) * 100
+        if i >= t["holdDays"]:
+            status = "expired"
+            break
+    t["status"], t["triggered"], t["daysOpen"] = status, bool(trig), n
+    t["pnlPct"] = round(float(pnl), 2) if pnl is not None else None
+    return t
+
+
 def run_eod():
     hist = read_json("history.json", {"trades": []})
     open_trades = [t for t in hist["trades"] if t["status"] in ("pending", "open")]
     if not open_trades:
         print("nothing to update")
         return
-    daily = fetch_daily(sorted({t["symbol"] for t in open_trades}))
+    syms = sorted({t["symbol"] for t in open_trades})
+    daily = fetch_daily(syms)
+    try:
+        intra = fetch_intraday(syms, None, period="1mo")
+    except Exception as e:
+        print("intraday fetch failed, using daily candles only:", e)
+        intra = {}
     for t in open_trades:
         df = daily.get(t["symbol"])
-        if df is None:
+        if df is None or not len(df):
             continue
-        bars = df[df.index.strftime("%Y-%m-%d") >= t["date"]]
-        if t["source"] == "openmarket":
-            bars = bars.iloc[:1]
-        status, trig, pnl = "pending", False, None
-        trigger_window = 0 if t["holdDays"] == 0 else 1   # swing/BTST may trigger next day too
-        for i, (_, b) in enumerate(bars.iterrows()):
-            if not trig:
-                if b["High"] >= t["entry"]:
-                    trig = True
-                else:
-                    if i >= trigger_window:
-                        status = "not_triggered"
-                        break
-                    continue
-            # triggered: check SL first (conservative), then targets
-            if b["Low"] <= t["sl"]:
-                status, pnl = "sl", (t["sl"] / t["entry"] - 1) * 100
-                break
-            if b["High"] >= t["t2"]:
-                status, pnl = "target2", (t["t2"] / t["entry"] - 1) * 100
-                break
-            if b["High"] >= t["t1"]:
-                status, pnl = "target1", (t["t1"] / t["entry"] - 1) * 100
-                break
-            status, pnl = "open", (b["Close"] / t["entry"] - 1) * 100
-            if i >= t["holdDays"]:
-                status = "expired"
-                break
-        t["status"], t["triggered"], t["daysOpen"] = status, trig, len(bars)
-        t["pnlPct"] = round(pnl, 2) if pnl is not None else None
+        if df.index[-1].date() == now_ist().date() and now_ist().hour * 60 + now_ist().minute < 15 * 60 + 30:
+            df = df.iloc[:-1]                      # never judge on an unfinished day
+        evaluate_trade(t, df, intra.get(t["symbol"]))
     write_json("history.json", summarize(hist))
 
 
