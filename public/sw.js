@@ -1,5 +1,5 @@
 // Service worker: app shell offline, data always fresh (network first).
-const CACHE = "stock-picks-v11";
+const CACHE = "stock-picks-v12";
 const SHELL = ["./", "index.html", "style.css", "app.js", "manifest.json", "icons/icon.svg", "icons/icon-192.png", "icons/icon-512.png"];
 
 self.addEventListener("install", e => {

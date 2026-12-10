@@ -580,32 +580,47 @@
     }
     const now = paper.capital + realised + openPnl;
     const ret = ((now / paper.capital) - 1) * 100;
-    const rows = [...d.trades].reverse().slice(0, 120).map(t => {
+    // order: bought (open first, then closed) → skipped → waiting → not triggered; newest first inside
+    const grpOf = t => typeof t._paper === "number" ? (t.status === "open" ? 0 : 1) : t._paper === "skip" ? 2 : t.status === "pending" ? 3 : 4;
+    const ordered = d.trades.map((t, i) => ({ t, i })).sort((x, y) => grpOf(x.t) - grpOf(y.t) || y.t.date.localeCompare(x.t.date) || x.i - y.i).map(x => x.t);
+    const rows = ordered.slice(0, 150).map(t => {
       const [lbl, cls] = STATUS[t.status] || [t.status, "b-none"];
       const q = qtyFor(t.entry);
-      const money = typeof t._paper === "number" ? " · " + rsSigned(t._paper) : t._paper === "skip" ? " · skipped (no cash)" : t._paper === "price" ? " · share too costly" : "";
+      const bought = typeof t._paper === "number";
+      const money = bought ? " · " + rsSigned(t._paper) : t._paper === "skip" ? " · skipped (no cash)" : t._paper === "price" ? " · share too costly" : "";
       const p = t.pnlPct == null ? "" : `<small class="${t.pnlPct >= 0 ? "up" : "down"}">${pct(t.pnlPct)}${money}</small>`;
-      return `<div class="row"><div><b>${esc(t.symbol)}</b><small>${esc(t.setup)}</small></div>
-        <div><small>${fmtDate(t.date)} · Qty ${q}</small>${inr(t.entry)}</div>
+      return `<div class="row${bought ? " row-bought" : ""}"><div><b>${bought ? "💼 " : ""}${esc(t.symbol)}</b><small>${esc(t.setup)}</small></div>
+        <div><small>${fmtDate(t.date)}${bought ? ` · Qty ${q}` : ""}</small>${inr(t.entry)}</div>
         <div style="text-align:right"><span class="badge ${cls}">${lbl}</span>${p}</div></div>`;
     }).join("");
+    // shares held by the ₹ account right now
+    const holding = d.trades.filter(t => typeof t._paper === "number" && t.status === "open");
+    const holdRows = holding.map(t => {
+      const q = qtyFor(t.entry), amt = q * t.entry, v = t._paper;
+      return `<div class="hold"><div><b>${esc(t.symbol)}</b><small>${q} shares × ${inr(t.entry)}</small></div>
+        <div><small>Invested</small><b>${rs(amt)}</b></div>
+        <div style="text-align:right"><small>${pct(t.pnlPct)}</small><b class="${v >= 0 ? "up" : "down"}">${rsSigned(v)}</b></div></div>`;
+    }).join("");
+    const invested = holding.reduce((sum, t) => sum + qtyFor(t.entry) * t.entry, 0);
     list.innerHTML = `<div class="paper">
-        <div class="paper-head"><span>📒 Paper trading</span><button class="ghost-btn" id="paperEdit">Edit amounts</button></div>
+        <div class="paper-head"><span>📒 Auto paper account</span><button class="ghost-btn" id="paperEdit">Edit amounts</button></div>
         <div class="paper-big">${rs(now)}<small class="${ret >= 0 ? "up" : "down"}">${pct(ret)}</small></div>
         <div class="paper-sub">Started with ${rs(paper.capital)} · ${paper.maxPos} trades at a time × ${rs(perTrade())}</div>
+        <div class="hold-head"><span>💼 Shares bought now (${holding.length}/${paper.maxPos})</span><span>${rs(invested)} invested · ${rs(Math.max(0, paper.capital + realised - invested))} cash</span></div>
+        ${holdRows || `<p class="paper-note" style="margin-top:6px">No shares held right now — picks are bought automatically when they cross their entry.</p>`}
         <div class="paper-grid">
           <div><span>Booked P&amp;L</span><b class="${realised >= 0 ? "up" : "down"}">${rsSigned(realised)}</b></div>
           <div><span>Open P&amp;L</span><b class="${openPnl >= 0 ? "up" : "down"}">${rsSigned(openPnl)}</b></div>
           <div><span>Trades taken</span><b>${taken}${skipped ? `<small style="font-size:12px;color:var(--muted);font-weight:500"> · ${skipped} skipped</small>` : ""}</b></div>
         </div>
-        <p class="paper-note">Virtual money only. Each triggered pick buys about ${rs(perTrade())} of shares, highest score first. When all ${paper.maxPos} slots are busy, new picks are skipped until a trade closes. Before brokerage and taxes.</p>
+        <p class="paper-note">Automatic, separate from My Trades. Picks that cross their entry are bought with ${rs(perTrade())} each, highest score first; when all ${paper.maxPos} slots are full, new picks are skipped. Prices as of the last update (after market close). Before brokerage and taxes.</p>
       </div>
       <div class="stats">
         <div class="stat"><span>Win rate</span><b>${s.winRate == null ? "—" : s.winRate + "%"}</b></div>
         <div class="stat"><span>Closed trades</span><b>${s.closed ?? 0}</b></div>
         <div class="stat"><span>Avg. result</span><b class="${(s.avgPnl ?? 0) >= 0 ? "up" : "down"}">${s.avgPnl == null ? "—" : pct(s.avgPnl)}</b></div>
         <div class="stat"><span>Total tracked</span><b>${s.total ?? 0}</b></div>
-      </div><div class="table">${rows}</div>`;
+      </div><h3 class="sec">All picks <span>💼 = bought by auto account</span></h3><div class="table">${rows}</div>`;
     $("#paperEdit").onclick = openPaperSheet;
   }
 
