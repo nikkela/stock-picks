@@ -12,7 +12,7 @@
    "t2": 4712.45,
    "status": "pending",
    "triggered": false,
-   "daysOpen": 0,
+   "daysOpen": 1,
    "pnlPct": null
   },
   {
@@ -25,10 +25,10 @@
    "sl": 393.05,
    "t1": 432.05,
    "t2": 445.05,
-   "status": "pending",
-   "triggered": false,
-   "daysOpen": 0,
-   "pnlPct": null
+   "status": "open",
+   "triggered": true,
+   "daysOpen": 1,
+   "pnlPct": 0.06
   },
   {
    "date": "2026-12-10",
@@ -42,7 +42,7 @@
    "t2": 1781.45,
    "status": "pending",
    "triggered": false,
-   "daysOpen": 0,
+   "daysOpen": 1,
    "pnlPct": null
   },
   {
@@ -57,7 +57,7 @@
    "t2": 1448.25,
    "status": "pending",
    "triggered": false,
-   "daysOpen": 0,
+   "daysOpen": 1,
    "pnlPct": null
   },
   {
@@ -72,7 +72,7 @@
    "t2": 1353.35,
    "status": "pending",
    "triggered": false,
-   "daysOpen": 0,
+   "daysOpen": 1,
    "pnlPct": null
   },
   {
@@ -87,7 +87,7 @@
    "t2": 218.75,
    "status": "pending",
    "triggered": false,
-   "daysOpen": 0,
+   "daysOpen": 1,
    "pnlPct": null
   },
   {
@@ -100,10 +100,10 @@
    "sl": 150.0,
    "t1": 160.9,
    "t2": 165.2,
-   "status": "pending",
-   "triggered": false,
-   "daysOpen": 0,
-   "pnlPct": null
+   "status": "open",
+   "triggered": true,
+   "daysOpen": 1,
+   "pnlPct": -1.98
   },
   {
    "date": "2026-12-10",
@@ -117,7 +117,7 @@
    "t2": 1524.75,
    "status": "pending",
    "triggered": false,
-   "daysOpen": 0,
+   "daysOpen": 1,
    "pnlPct": null
   },
   {
@@ -132,7 +132,7 @@
    "t2": 1431.95,
    "status": "pending",
    "triggered": false,
-   "daysOpen": 0,
+   "daysOpen": 1,
    "pnlPct": null
   },
   {
@@ -145,10 +145,10 @@
    "sl": 8063.7,
    "t1": 8535.1,
    "t2": 8723.6,
-   "status": "pending",
-   "triggered": false,
-   "daysOpen": 0,
-   "pnlPct": null
+   "status": "open",
+   "triggered": true,
+   "daysOpen": 1,
+   "pnlPct": 0.05
   },
   {
    "date": "2026-12-10",
@@ -160,10 +160,10 @@
    "sl": 1206.0,
    "t1": 1285.6,
    "t2": 1317.45,
-   "status": "pending",
-   "triggered": false,
-   "daysOpen": 0,
-   "pnlPct": null
+   "status": "open",
+   "triggered": true,
+   "daysOpen": 1,
+   "pnlPct": 1.3
   },
   {
    "date": "2026-12-10",
@@ -177,7 +177,7 @@
    "t2": 2232.6,
    "status": "pending",
    "triggered": false,
-   "daysOpen": 0,
+   "daysOpen": 1,
    "pnlPct": null
   },
   {
@@ -190,10 +190,10 @@
    "sl": 950.8,
    "t1": 1021.3,
    "t2": 1049.5,
-   "status": "pending",
-   "triggered": false,
-   "daysOpen": 0,
-   "pnlPct": null
+   "status": "open",
+   "triggered": true,
+   "daysOpen": 1,
+   "pnlPct": -1.53
   },
   {
    "date": "2026-12-10",
@@ -205,10 +205,10 @@
    "sl": 146.1,
    "t1": 153.75,
    "t2": 156.8,
-   "status": "pending",
-   "triggered": false,
-   "daysOpen": 0,
-   "pnlPct": null
+   "status": "sl",
+   "triggered": true,
+   "daysOpen": 1,
+   "pnlPct": -2.04
   },
   {
    "date": "2026-12-10",
@@ -220,18 +220,258 @@
    "sl": 4926.7,
    "t1": 5197.6,
    "t2": 5305.95,
+   "status": "open",
+   "triggered": true,
+   "daysOpen": 1,
+   "pnlPct": -1.26
+  },
+  {
+   "date": "2026-12-11",
+   "symbol": "ZYDUSLIFE",
+   "source": "premarket",
+   "setup": "Momentum",
+   "holdDays": 3,
+   "entry": 1255.25,
+   "sl": 1223.9,
+   "t1": 1302.25,
+   "t2": 1333.6,
    "status": "pending",
    "triggered": false,
    "daysOpen": 0,
-   "pnlPct": null
+   "pnlPct": null,
+   "from": "09:15"
+  },
+  {
+   "date": "2026-12-11",
+   "symbol": "MARICO",
+   "source": "premarket",
+   "setup": "Momentum",
+   "holdDays": 3,
+   "entry": 940.6,
+   "sl": 922.45,
+   "t1": 967.8,
+   "t2": 985.95,
+   "status": "pending",
+   "triggered": false,
+   "daysOpen": 0,
+   "pnlPct": null,
+   "from": "09:15"
+  },
+  {
+   "date": "2026-12-11",
+   "symbol": "BEL",
+   "source": "premarket",
+   "setup": "Momentum",
+   "holdDays": 3,
+   "entry": 422.4,
+   "sl": 413.0,
+   "t1": 436.5,
+   "t2": 445.9,
+   "status": "pending",
+   "triggered": false,
+   "daysOpen": 0,
+   "pnlPct": null,
+   "from": "09:15"
+  },
+  {
+   "date": "2026-12-11",
+   "symbol": "EICHERMOT",
+   "source": "premarket",
+   "setup": "Momentum",
+   "holdDays": 3,
+   "entry": 8277.25,
+   "sl": 8096.5,
+   "t1": 8548.4,
+   "t2": 8729.1,
+   "status": "pending",
+   "triggered": false,
+   "daysOpen": 0,
+   "pnlPct": null,
+   "from": "09:15"
+  },
+  {
+   "date": "2026-12-11",
+   "symbol": "MPHASIS",
+   "source": "premarket",
+   "setup": "EMA Pullback",
+   "holdDays": 10,
+   "entry": 2489.5,
+   "sl": 2415.05,
+   "t1": 2638.4,
+   "t2": 2712.85,
+   "status": "pending",
+   "triggered": false,
+   "daysOpen": 0,
+   "pnlPct": null,
+   "from": "09:15"
+  },
+  {
+   "date": "2026-12-11",
+   "symbol": "PIDILITIND",
+   "source": "premarket",
+   "setup": "EMA Pullback",
+   "holdDays": 10,
+   "entry": 1622.7,
+   "sl": 1572.35,
+   "t1": 1723.4,
+   "t2": 1773.75,
+   "status": "pending",
+   "triggered": false,
+   "daysOpen": 0,
+   "pnlPct": null,
+   "from": "09:15"
+  },
+  {
+   "date": "2026-12-11",
+   "symbol": "HDFCAMC",
+   "source": "premarket",
+   "setup": "Momentum",
+   "holdDays": 3,
+   "entry": 2691.6,
+   "sl": 2620.65,
+   "t1": 2798.0,
+   "t2": 2868.95,
+   "status": "pending",
+   "triggered": false,
+   "daysOpen": 0,
+   "pnlPct": null,
+   "from": "09:15"
+  },
+  {
+   "date": "2026-12-11",
+   "symbol": "GAIL",
+   "source": "premarket",
+   "setup": "NR7 Squeeze",
+   "holdDays": 0,
+   "entry": 202.35,
+   "sl": 199.75,
+   "t1": 204.95,
+   "t2": 207.55,
+   "status": "pending",
+   "triggered": false,
+   "daysOpen": 0,
+   "pnlPct": null,
+   "from": "09:15"
+  },
+  {
+   "date": "2026-12-11",
+   "symbol": "HDFCLIFE",
+   "source": "premarket",
+   "setup": "EMA Pullback",
+   "holdDays": 10,
+   "entry": 587.3,
+   "sl": 572.1,
+   "t1": 617.7,
+   "t2": 632.9,
+   "status": "pending",
+   "triggered": false,
+   "daysOpen": 0,
+   "pnlPct": null,
+   "from": "09:15"
+  },
+  {
+   "date": "2026-12-11",
+   "symbol": "BAJAJFINSV",
+   "source": "premarket",
+   "setup": "EMA Pullback",
+   "holdDays": 10,
+   "entry": 1852.65,
+   "sl": 1819.25,
+   "t1": 1919.45,
+   "t2": 1952.85,
+   "status": "pending",
+   "triggered": false,
+   "daysOpen": 0,
+   "pnlPct": null,
+   "from": "09:15"
+  },
+  {
+   "date": "2026-12-11",
+   "symbol": "GRASIM",
+   "source": "premarket",
+   "setup": "EMA Pullback",
+   "holdDays": 10,
+   "entry": 3233.25,
+   "sl": 3134.1,
+   "t1": 3431.55,
+   "t2": 3530.7,
+   "status": "pending",
+   "triggered": false,
+   "daysOpen": 0,
+   "pnlPct": null,
+   "from": "09:15"
+  },
+  {
+   "date": "2026-12-11",
+   "symbol": "M&M",
+   "source": "premarket",
+   "setup": "EMA Pullback",
+   "holdDays": 10,
+   "entry": 3439.45,
+   "sl": 3349.85,
+   "t1": 3618.65,
+   "t2": 3708.25,
+   "status": "pending",
+   "triggered": false,
+   "daysOpen": 0,
+   "pnlPct": null,
+   "from": "09:15"
+  },
+  {
+   "date": "2026-12-11",
+   "symbol": "ASIANPAINT",
+   "source": "premarket",
+   "setup": "EMA Pullback",
+   "holdDays": 10,
+   "entry": 2586.9,
+   "sl": 2548.1,
+   "t1": 2664.5,
+   "t2": 2703.3,
+   "status": "pending",
+   "triggered": false,
+   "daysOpen": 0,
+   "pnlPct": null,
+   "from": "09:15"
+  },
+  {
+   "date": "2026-12-11",
+   "symbol": "CIPLA",
+   "source": "premarket",
+   "setup": "NR7 Squeeze",
+   "holdDays": 0,
+   "entry": 1508.9,
+   "sl": 1491.2,
+   "t1": 1526.6,
+   "t2": 1544.3,
+   "status": "pending",
+   "triggered": false,
+   "daysOpen": 0,
+   "pnlPct": null,
+   "from": "09:15"
+  },
+  {
+   "date": "2026-12-11",
+   "symbol": "SIEMENS",
+   "source": "premarket",
+   "setup": "EMA Pullback",
+   "holdDays": 10,
+   "entry": 3762.25,
+   "sl": 3635.65,
+   "t1": 4015.45,
+   "t2": 4142.05,
+   "status": "pending",
+   "triggered": false,
+   "daysOpen": 0,
+   "pnlPct": null,
+   "from": "09:15"
   }
  ],
  "summary": {
-  "total": 15,
-  "closed": 0,
+  "total": 30,
+  "closed": 1,
   "wins": 0,
-  "winRate": null,
-  "avgPnl": null,
-  "updatedAt": "2026-12-10T13:57+05:30"
+  "winRate": 0,
+  "avgPnl": -2.04,
+  "updatedAt": "2026-12-10T16:45+05:30"
  }
 }
