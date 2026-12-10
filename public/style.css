@@ -246,3 +246,12 @@ h1 { margin: 0; font-size: clamp(34px, 6vw, 48px); font-weight: 700; letter-spac
 .price { flex-shrink: 0; }
 .card-top > div:first-child { min-width: 0; }
 .sym { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+
+/* Group headings for live sorting */
+.grp { grid-column: 1 / -1; display: flex; flex-wrap: wrap; align-items: baseline; gap: 4px 8px; margin: 10px 2px -2px; }
+.grp b { font-size: 20px; letter-spacing: -.01em; }
+.grp small { flex-basis: 100%; color: var(--muted); font-size: 13px; }
+.grp-n { font-size: 13px; font-weight: 600; padding: 1px 9px; border-radius: 980px; background: var(--seg); color: var(--muted); }
+.grp-go .grp-n { background: var(--green-bg); color: var(--green); }
+.grp-stop .grp-n { background: var(--red-bg); color: var(--red); }
+.grp-empty { opacity: .75; }

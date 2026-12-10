@@ -183,18 +183,50 @@
       <div class="bar" title="Stop loss → Target 2"><i style="width:${d.toTarget.toFixed(0)}%"></i></div>`;
   }
 
-  // Buy first … don't-buy / SL last (score order inside each group)
-  const RANK = { buy: 0, active: 1, t1: 2, wait: 3, weak: 4, t2: 5, chase: 6, exit: 7, avoid: 8, sl: 9 };
+  // Buy first … don't-buy / SL last, shown under clear group headings (score order inside each group)
+  const RANK = { buy: 0, active: 1, t1: 2, t2: 3, wait: 4, weak: 5, chase: 6, exit: 7, avoid: 8, sl: 9 };
+  const GROUP = { buy: 0, active: 1, t1: 1, t2: 1, wait: 2, weak: 2, chase: 3, exit: 3, avoid: 3, sl: 3 };
+  const GROUPS = [
+    ["🟢 Buy now", "Price just crossed the entry — best time to buy", "go"],
+    ["📈 In trade", "Already triggered — hold with stop loss if you bought", "active"],
+    ["⏳ Wait", "Not at entry yet — buy only when it crosses", "wait"],
+    ["🚫 Don't buy", "Moved too far, stop loss hit or day over", "stop"],
+  ];
   function sortCards(picks) {
     const list = $("#list");
     const cards = $$(".card", list);
-    if (cards.length < 2) return;
+    if (!cards.length) return;
     const score = Object.fromEntries(picks.map((p, i) => [p.symbol, i]));
-    const rank = c => RANK[live.prev[state.tab + c.dataset.sym]] ?? 3;
-    const before = cards.map(c => c.dataset.sym).join();
+    const k = c => live.prev[state.tab + c.dataset.sym];
+    if (!cards.some(c => k(c))) return;                       // no live data yet
+    const rank = c => RANK[k(c)] ?? 4;
     cards.sort((x, y) => rank(x) - rank(y) || score[x.dataset.sym] - score[y.dataset.sym]);
-    if (cards.map(c => c.dataset.sym).join() === before) return;   // already in order
-    cards.forEach(c => { c.style.animation = "none"; list.appendChild(c); });
+    const sig = cards.map(c => c.dataset.sym + ":" + (GROUP[k(c)] ?? 2)).join();
+    if (sig === list.dataset.sig && list.querySelector(".grp")) return;   // nothing changed
+    list.dataset.sig = sig;
+    $$(".grp", list).forEach(h => h.remove());
+    const counts = [0, 0, 0, 0];
+    cards.forEach(c => counts[GROUP[k(c)] ?? 2]++);
+    let last = -1;
+    cards.forEach(c => {
+      const g = GROUP[k(c)] ?? 2;
+      if (g !== last) {
+        const [title, sub, cls] = GROUPS[g];
+        const h = document.createElement("div");
+        h.className = "grp grp-" + cls;
+        h.innerHTML = `<b>${title}</b><span class="grp-n">${counts[g]}</span><small>${sub}</small>`;
+        list.appendChild(h);
+        last = g;
+      }
+      c.style.animation = "none";
+      list.appendChild(c);
+    });
+    if (!counts[0]) {                                          // nothing to buy right now
+      const h = document.createElement("div");
+      h.className = "grp grp-go grp-empty";
+      h.innerHTML = `<b>🟢 Buy now</b><span class="grp-n">0</span><small>No stock is in the buy zone right now — wait, cards move here automatically</small>`;
+      list.insertBefore(h, list.querySelector(".grp"));
+    }
   }
 
   function applyLive() {
