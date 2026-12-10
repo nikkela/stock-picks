@@ -108,6 +108,8 @@ with sync_playwright() as p:
     check("Paper trade ·" not in body and "Paper Buy" in body, "sheet: no paper-trade box, has Paper Buy")
     check("Buy zone" in body, "sheet shows live status")
     check("SCORE" in body.upper() and "Buyers" in body, "sheet shows score and buyers/sellers")
+    check("WHEN TO BUY" in body.upper() and "WHEN TO SELL" in body.upper(), "sheet shows when to buy / sell")
+    check("3:15 PM" in body, "sell-by time shown")
     # buy with double-click guard
     pg.click("#sheetPaperBuy"); pg.wait_for_timeout(500)
     check("QUANTITY" in pg.inner_text("#sheetBody").upper(), "buy sheet opens with quantity")
@@ -138,6 +140,7 @@ with sync_playwright() as p:
     check(pg.locator(".pos .flow-bar").count() == 2, "positions show buyers/sellers")
     txt = pg.inner_text(".pos >> nth=0")
     check("BUY PRICE" in txt.upper() and "LIVE PRICE" in txt.upper(), "position shows buy & live price")
+    check("BOUGHT" in txt.upper() and "SELL BY" in txt.upper() and "HELD" in txt.upper(), f"position shows bought / held / sell-by")
     # typing survives refresh
     pg.click("#buySym"); pg.keyboard.type("SBI")
     pg.clock.fast_forward("00:31"); pg.wait_for_timeout(600)
@@ -164,6 +167,8 @@ with sync_playwright() as p:
     pf = pg.evaluate("JSON.parse(localStorage.getItem('pf'))")
     check(len(pf["closed"]) == 1 and pf["cash"] > cash_before, "sell adds cash and closed trade")
     check(pg.locator(".row").count() == 1, "closed trade row shown")
+    rt = pg.inner_text(".row")
+    check(rt.count("🟢") == 1 and rt.count("🔴") == 1 and "⏱" in rt, f"closed trade shows buy & sell time ({rt!r})")
     # auto exit at SL for the owned buy-zone pick
     scenario[first] = "sl"
     pg.clock.fast_forward("00:31"); pg.wait_for_timeout(700)

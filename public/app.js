@@ -18,6 +18,41 @@
   const qtyFor = entry => Math.max(0, Math.floor(perTrade() / entry));
   const rupees = (entry, pnlPct) => qtyFor(entry) * entry * (pnlPct / 100);
 
+  /* ---------- buy / sell timing ---------- */
+  const fmtDT = ms => new Date(ms).toLocaleString("en-IN", { day: "numeric", month: "short", hour: "numeric", minute: "2-digit", timeZone: "Asia/Kolkata" });
+  function held(ms) {
+    const m = Math.max(0, Math.round(ms / 60000));
+    if (m < 60) return `${m} min`;
+    if (m < 1440) return `${Math.floor(m / 60)} h ${m % 60} min`;
+    const d = Math.floor(m / 1440); return `${d} day${d > 1 ? "s" : ""}`;
+  }
+  function addTradingDays(ds, n) {
+    const d = new Date(ds + "T00:00:00");
+    while (n > 0) { d.setDate(d.getDate() + 1); if (d.getDay() % 6) n--; }
+    return d;
+  }
+  // When to buy and by when to sell, for a pick
+  function timing(p, tradeDate) {
+    const day = s => new Date(s + "T00:00:00").toLocaleDateString("en-IN", { weekday: "short", day: "numeric", month: "short" });
+    if (p.holdDays === 0) {
+      const orb = p.setup === "orb";
+      return {
+        buy: orb ? "Right away, till 11:30 AM" : "9:30 AM – 11:30 AM",
+        buyNote: "Only when price trades above the entry. Skip if it hasn't crossed by 11:30 AM.",
+        sell: `${day(tradeDate)}, by 3:15 PM`,
+        sellNote: "Same day — at Target 1/2, at stop loss, or 3:15 PM, whichever comes first.",
+      };
+    }
+    const last = addTradingDays(tradeDate, p.holdDays);
+    const lastStr = last.toLocaleDateString("en-IN", { weekday: "short", day: "numeric", month: "short" });
+    return {
+      buy: `${day(tradeDate)}, 9:30 AM – 3:00 PM`,
+      buyNote: "Only when price trades above the entry. If it doesn't cross today, it's still valid tomorrow.",
+      sell: `By ${lastStr}, 3:15 PM`,
+      sellNote: `Within ${p.holdDays} trading days — at Target 1/2 or stop loss; exit anyway on the last day.`,
+    };
+  }
+
   /* ---------- time & market status (IST) ---------- */
   function istNow() {
     const d = new Date();
@@ -397,7 +432,8 @@
       if (done || qty < 1 || qty * price > pf.cash + 0.01) return;
       done = true; $("#bGo").disabled = true;
       pf.cash -= qty * price;
-      pf.positions.push({ id: Date.now(), sym, qty, buy: price, time: Date.now(), sl, t1, t2, intraday: pick?.holdDays === 0, setup: pick?.setupLabel || "Manual", t1Alerted: false });
+      pf.positions.push({ id: Date.now(), sym, qty, buy: price, time: Date.now(), sl, t1, t2, intraday: pick?.holdDays === 0, setup: pick?.setupLabel || "Manual", t1Alerted: false,
+        sellBy: pick ? timing(pick, todayIST()).sell : null });
       pf.cash = Math.round(pf.cash * 100) / 100;
       savePf(); closeSheets();
       toast(`Bought ${qty} ${sym} @ ${inr(price)}`);
@@ -441,7 +477,7 @@
       invested += p.qty * p.buy; value += v;
       const range = p.sl && p.t2 ? Math.max(0, Math.min(100, (px - p.sl) / (p.t2 - p.sl) * 100)) : null;
       return `<div class="pos">
-        <div class="card-top"><div><div class="sym">${esc(p.sym)}</div><div class="setup">${esc(p.setup)} · bought ${new Date(p.time).toLocaleString("en-IN", { day: "numeric", month: "short", hour: "numeric", minute: "2-digit", timeZone: "Asia/Kolkata" })}</div></div>
+        <div class="card-top"><div><div class="sym">${esc(p.sym)}</div><div class="setup">${esc(p.setup)}</div></div>
           <div class="price"><span class="pl-big ${pl >= 0 ? "up" : "down"}">${rsSigned(pl)}</span><span class="chg ${pl >= 0 ? "up" : "down"}">${pct(plp)}</span></div></div>
         <div class="pos-grid">
           <div><span>Buy price</span><b>${inr(p.buy)}</b></div>
@@ -451,14 +487,19 @@
           <div><span>Value now</span><b>${rs(v)}</b></div>
           <div><span>Stop loss</span><b class="down">${p.sl ? inr(p.sl) : "—"}</b></div>
         </div>
+        <div class="times">
+          <div><span>🟢 Bought</span><b>${fmtDT(p.time)}</b></div>
+          <div><span>⏱ Held</span><b>${held(Date.now() - p.time)}</b></div>
+          <div><span>🔴 Sell by</span><b>${p.sellBy ? esc(p.sellBy) : "Your choice"}</b></div>
+        </div>
         ${range != null ? `<div class="bar"><i style="width:${range.toFixed(0)}%"></i></div><div class="pos-lv"><span>SL ${inr(p.sl)}</span><span>T1 ${inr(p.t1)}</span><span>T2 ${inr(p.t2)}</span></div>` : ""}
         <div class="flow" data-flow="${esc(p.sym)}" style="margin-top:12px">${flowHTML(flowData.map[p.sym])}</div>
         <button class="sell-btn" data-sell="${p.id}">Sell ${p.qty} @ ${inr(px)}</button></div>`;
     }).join("");
     const total = pf.cash + value, ret = (total / pf.start - 1) * 100;
     const booked = pf.closed.reduce((s, c) => s + c.pnl, 0);
-    const hist = pf.closed.slice(0, 50).map(c => `<div class="row"><div><b>${esc(c.sym)}</b><small>${c.qty} × ${inr(c.buy)} → ${inr(c.sell)}</small></div>
-      <div><small>${new Date(c.sellTime).toLocaleDateString("en-IN", { day: "numeric", month: "short" })}</small>${esc(c.reason)}</div>
+    const hist = pf.closed.slice(0, 50).map(c => `<div class="row row-closed"><div><b>${esc(c.sym)}</b><small>${c.qty} × ${inr(c.buy)} → ${inr(c.sell)}</small></div>
+      <div><small>🟢 ${fmtDT(c.time)}</small><small>🔴 ${fmtDT(c.sellTime)}</small><small>⏱ ${held(c.sellTime - c.time)} · ${esc(c.reason)}</small></div>
       <div style="text-align:right"><span class="badge ${c.pnl >= 0 ? "b-win" : "b-loss"}">${rsSigned(c.pnl)}</span></div></div>`).join("");
     $("#list").innerHTML = `
       <div class="paper">
@@ -634,6 +675,10 @@
         <div><span>🟦 Buy above</span><b style="color:var(--blue)">${inr(p.entry)}</b></div>
         <div><span>🛑 Stop loss</span><b class="down">${inr(p.sl)}<em>−${p.riskPct}%</em></b></div>
       </div>
+      ${(() => { const tm = timing(p, state.data[state.tab]?.tradeDate || todayIST()); return `<div class="when">
+        <div><span>🟢 When to buy</span><b>${esc(tm.buy)}</b><small>${esc(tm.buyNote)}</small></div>
+        <div><span>🔴 When to sell</span><b>${esc(tm.sell)}</b><small>${esc(tm.sellNote)}</small></div>
+      </div>`; })()}
       <div class="flow sheet-flow" data-flow="${esc(p.symbol)}">${flowHTML(flowData.map[p.symbol])}</div>
       <p class="tip" style="margin-top:4px">Buyers / Sellers is estimated from today's trading volume, not exact order counts.</p>
       <div class="kv kv4">

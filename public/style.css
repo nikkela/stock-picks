@@ -272,3 +272,16 @@ h1 { margin: 0; font-size: clamp(34px, 6vw, 48px); font-weight: 700; letter-spac
 @media (max-width: 380px) { .kv4 { grid-template-columns: repeat(2, 1fr); } }
 .card-foot { flex-wrap: wrap; row-gap: 8px; }
 .card-foot .flow { flex: 1 1 160px; max-width: none; min-width: 160px; }
+
+/* Buy / sell timing */
+.when { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; margin-top: 14px; }
+.when div { background: var(--bg); border-radius: 14px; padding: 12px; }
+.when span { display: block; font-size: 12px; font-weight: 600; color: var(--muted); text-transform: uppercase; letter-spacing: .03em; }
+.when b { display: block; font-size: 16px; margin-top: 3px; line-height: 1.25; }
+.when small { display: block; font-size: 12px; color: var(--muted); margin-top: 4px; line-height: 1.35; }
+@media (max-width: 360px) { .when { grid-template-columns: 1fr; } }
+.times { display: grid; grid-template-columns: repeat(3, 1fr); gap: 6px; margin-top: 6px; }
+.times div { background: var(--bg); border-radius: 11px; padding: 8px 10px; }
+.times span { display: block; font-size: 11px; color: var(--muted); font-weight: 600; text-transform: uppercase; letter-spacing: .03em; }
+.times b { font-size: 13px; font-variant-numeric: tabular-nums; }
+.row-closed > div:nth-child(2) small { display: block; }

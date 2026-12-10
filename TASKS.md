@@ -17,6 +17,7 @@
 - [x] Live decision on each card: Waiting / Buy zone / Don't chase / In trade / T1 / T2 / SL / 3:15 exit
 - [x] Phone alerts on Buy zone, targets, SL and intraday exit
 - [x] Paper trading: ₹20,000 default, split into 2–5 trades at a time, skips when no cash; qty, max loss, ₹ at T1/T2, live ₹ P&L, portfolio value
+- [x] Buy/sell timing: "When to buy / When to sell" on each pick; bought / held / sell-by on positions; buy & sell time on closed trades
 - [x] Buyers vs Sellers % bar on cards, positions and detail (replaces score ring; score moved to detail)
 - [x] Live sorting: Buy zone first, don't-buy / SL last
 - [x] My Trades: ₹20,000 paper wallet, buy any stock, choose qty, sell, auto-exit at SL/T2/3:15
