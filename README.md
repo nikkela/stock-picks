@@ -1,5 +1,7 @@
 # Stock Picks: Daily NSE Screener
 
+**Live:** https://stock-picks-85k.pages.dev
+
 An Apple-style web app that shows **10–15 NSE stock setups every trading day**. Each setup has an entry, a stop loss, two targets and a time frame. It runs on free tools only: Yahoo Finance data, GitHub Actions and Cloudflare Pages.
 
 > ⚠️ This is a rules-based screener for **education only**, not investment advice. Publishing buy/sell calls to the public in India requires SEBI Research Analyst registration.
