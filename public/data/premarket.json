@@ -1,7 +1,7 @@
 {
- "generatedAt": "2026-12-10T16:45+05:30",
+ "generatedAt": "2026-12-12T00:27+05:30",
  "basedOn": "2026-12-10",
- "tradeDate": "2026-12-11",
+ "tradeDate": "2026-12-12",
  "scanned": 109,
  "market": {
   "advancers": 28,
@@ -81,7 +81,7 @@
    "riskPct": 1.93,
    "rr": "1:1.5 / 1:2.5",
    "rsi": 60.5,
-   "volRatio": 1.44,
+   "volRatio": 1.38,
    "reasons": [
     "Price above 20 & 50 EMA",
     "RSI 60 – strong",
@@ -136,7 +136,7 @@
    "riskPct": 2.23,
    "rr": "1:1.5 / 1:2.5",
    "rsi": 61.3,
-   "volRatio": 1.47,
+   "volRatio": 1.45,
    "reasons": [
     "Price above 20 & 50 EMA",
     "RSI 61 – strong",
@@ -246,7 +246,7 @@
    "riskPct": 2.99,
    "rr": "1:2 / 1:3",
    "rsi": 50.7,
-   "volRatio": 3.38,
+   "volRatio": 3.36,
    "reasons": [
     "Uptrend intact (20 EMA > 50 EMA)",
     "Bounced from 20 EMA support",
@@ -576,7 +576,7 @@
    "riskPct": 3.07,
    "rr": "1:2 / 1:3",
    "rsi": 56.3,
-   "volRatio": 1.16,
+   "volRatio": 1.13,
    "reasons": [
     "Uptrend intact (20 EMA > 50 EMA)",
     "Bounced from 20 EMA support",
@@ -741,7 +741,7 @@
    "riskPct": 1.17,
    "rr": "1:1 / 1:2",
    "rsi": 67.3,
-   "volRatio": 0.85,
+   "volRatio": 0.82,
    "reasons": [
     "Narrowest range in 7 days (squeeze)",
     "Trend is up",
@@ -796,7 +796,7 @@
    "riskPct": 3.37,
    "rr": "1:2 / 1:3",
    "rsi": 53.2,
-   "volRatio": 1.34,
+   "volRatio": 1.32,
    "reasons": [
     "Uptrend intact (20 EMA > 50 EMA)",
     "Bounced from 20 EMA support",
