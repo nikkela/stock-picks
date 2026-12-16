@@ -27,8 +27,8 @@
    "t2": 445.05,
    "status": "open",
    "triggered": true,
-   "daysOpen": 4,
-   "pnlPct": 0.92
+   "daysOpen": 5,
+   "pnlPct": 0.41
   },
   {
    "date": "2026-12-10",
@@ -235,10 +235,10 @@
    "sl": 1223.9,
    "t1": 1302.25,
    "t2": 1333.6,
-   "status": "open",
+   "status": "expired",
    "triggered": true,
-   "daysOpen": 3,
-   "pnlPct": 1.11,
+   "daysOpen": 4,
+   "pnlPct": -0.02,
    "from": "09:15"
   },
   {
@@ -251,10 +251,10 @@
    "sl": 922.45,
    "t1": 967.8,
    "t2": 985.95,
-   "status": "open",
+   "status": "expired",
    "triggered": true,
-   "daysOpen": 3,
-   "pnlPct": 1.33,
+   "daysOpen": 4,
+   "pnlPct": 1.27,
    "from": "09:15"
   },
   {
@@ -267,10 +267,10 @@
    "sl": 413.0,
    "t1": 436.5,
    "t2": 445.9,
-   "status": "open",
+   "status": "expired",
    "triggered": true,
-   "daysOpen": 3,
-   "pnlPct": 0.62,
+   "daysOpen": 4,
+   "pnlPct": 0.14,
    "from": "09:15"
   },
   {
@@ -283,10 +283,10 @@
    "sl": 8096.5,
    "t1": 8548.4,
    "t2": 8729.1,
-   "status": "open",
+   "status": "expired",
    "triggered": true,
-   "daysOpen": 3,
-   "pnlPct": 2.76,
+   "daysOpen": 4,
+   "pnlPct": 1.66,
    "from": "09:15"
   },
   {
@@ -317,8 +317,8 @@
    "t2": 1773.75,
    "status": "open",
    "triggered": true,
-   "daysOpen": 3,
-   "pnlPct": 0.94,
+   "daysOpen": 4,
+   "pnlPct": 0.76,
    "from": "09:15"
   },
   {
@@ -331,10 +331,10 @@
    "sl": 2620.65,
    "t1": 2798.0,
    "t2": 2868.95,
-   "status": "open",
+   "status": "expired",
    "triggered": true,
-   "daysOpen": 3,
-   "pnlPct": 0.68,
+   "daysOpen": 4,
+   "pnlPct": 0.13,
    "from": "09:15"
   },
   {
@@ -365,8 +365,8 @@
    "t2": 632.9,
    "status": "open",
    "triggered": true,
-   "daysOpen": 3,
-   "pnlPct": 4.21,
+   "daysOpen": 4,
+   "pnlPct": 4.17,
    "from": "09:15"
   },
   {
@@ -381,8 +381,8 @@
    "t2": 1952.85,
    "status": "open",
    "triggered": true,
-   "daysOpen": 3,
-   "pnlPct": 1.88,
+   "daysOpen": 4,
+   "pnlPct": 0.76,
    "from": "09:15"
   },
   {
@@ -413,8 +413,8 @@
    "t2": 3708.25,
    "status": "open",
    "triggered": true,
-   "daysOpen": 3,
-   "pnlPct": 2.75,
+   "daysOpen": 4,
+   "pnlPct": 1.13,
    "from": "09:15"
   },
   {
@@ -429,8 +429,8 @@
    "t2": 2703.3,
    "status": "open",
    "triggered": true,
-   "daysOpen": 3,
-   "pnlPct": 1.29,
+   "daysOpen": 4,
+   "pnlPct": 0.07,
    "from": "09:15"
   },
   {
@@ -557,8 +557,8 @@
    "t2": 1333.6,
    "status": "open",
    "triggered": true,
-   "daysOpen": 2,
-   "pnlPct": 1.11,
+   "daysOpen": 3,
+   "pnlPct": -0.02,
    "from": "09:15"
   },
   {
@@ -573,8 +573,8 @@
    "t2": 985.95,
    "status": "open",
    "triggered": true,
-   "daysOpen": 2,
-   "pnlPct": 1.33,
+   "daysOpen": 3,
+   "pnlPct": 1.27,
    "from": "09:15"
   },
   {
@@ -589,8 +589,8 @@
    "t2": 445.9,
    "status": "open",
    "triggered": true,
-   "daysOpen": 2,
-   "pnlPct": 0.62,
+   "daysOpen": 3,
+   "pnlPct": 0.14,
    "from": "09:15"
   },
   {
@@ -605,8 +605,8 @@
    "t2": 8729.1,
    "status": "open",
    "triggered": true,
-   "daysOpen": 2,
-   "pnlPct": 2.76,
+   "daysOpen": 3,
+   "pnlPct": 1.66,
    "from": "09:15"
   },
   {
@@ -621,8 +621,8 @@
    "t2": 2712.85,
    "status": "open",
    "triggered": true,
-   "daysOpen": 2,
-   "pnlPct": 0.98,
+   "daysOpen": 3,
+   "pnlPct": -1.19,
    "from": "09:15"
   },
   {
@@ -637,8 +637,8 @@
    "t2": 1773.75,
    "status": "open",
    "triggered": true,
-   "daysOpen": 2,
-   "pnlPct": 0.94,
+   "daysOpen": 3,
+   "pnlPct": 0.76,
    "from": "09:15"
   },
   {
@@ -653,8 +653,8 @@
    "t2": 2868.95,
    "status": "open",
    "triggered": true,
-   "daysOpen": 2,
-   "pnlPct": 0.68,
+   "daysOpen": 3,
+   "pnlPct": 0.13,
    "from": "09:15"
   },
   {
@@ -685,8 +685,8 @@
    "t2": 632.9,
    "status": "open",
    "triggered": true,
-   "daysOpen": 2,
-   "pnlPct": 4.21,
+   "daysOpen": 3,
+   "pnlPct": 4.17,
    "from": "09:15"
   },
   {
@@ -701,8 +701,8 @@
    "t2": 1952.85,
    "status": "open",
    "triggered": true,
-   "daysOpen": 2,
-   "pnlPct": 1.88,
+   "daysOpen": 3,
+   "pnlPct": 0.76,
    "from": "09:15"
   },
   {
@@ -733,8 +733,8 @@
    "t2": 3708.25,
    "status": "open",
    "triggered": true,
-   "daysOpen": 2,
-   "pnlPct": 2.75,
+   "daysOpen": 3,
+   "pnlPct": 1.13,
    "from": "09:15"
   },
   {
@@ -749,8 +749,8 @@
    "t2": 2703.3,
    "status": "open",
    "triggered": true,
-   "daysOpen": 2,
-   "pnlPct": 1.29,
+   "daysOpen": 3,
+   "pnlPct": 0.07,
    "from": "09:15"
   },
   {
@@ -797,8 +797,8 @@
    "t2": 2150.65,
    "status": "open",
    "triggered": true,
-   "daysOpen": 1,
-   "pnlPct": 2.08,
+   "daysOpen": 2,
+   "pnlPct": 4.05,
    "from": "09:15"
   },
   {
@@ -811,9 +811,9 @@
    "sl": 197.45,
    "t1": 208.6,
    "t2": 213.0,
-   "status": "pending",
+   "status": "not_triggered",
    "triggered": false,
-   "daysOpen": 1,
+   "daysOpen": 2,
    "pnlPct": null,
    "from": "09:15"
   },
@@ -827,10 +827,10 @@
    "sl": 2694.65,
    "t1": 2871.65,
    "t2": 2942.45,
-   "status": "open",
+   "status": "sl",
    "triggered": true,
-   "daysOpen": 1,
-   "pnlPct": -2.01,
+   "daysOpen": 2,
+   "pnlPct": -2.56,
    "from": "09:15"
   },
   {
@@ -843,9 +843,9 @@
    "sl": 340.7,
    "t1": 360.05,
    "t2": 367.8,
-   "status": "pending",
+   "status": "not_triggered",
    "triggered": false,
-   "daysOpen": 1,
+   "daysOpen": 2,
    "pnlPct": null,
    "from": "09:15"
   },
@@ -861,8 +861,8 @@
    "t2": 3745.55,
    "status": "open",
    "triggered": true,
-   "daysOpen": 1,
-   "pnlPct": 0.07,
+   "daysOpen": 2,
+   "pnlPct": -1.51,
    "from": "09:15"
   },
   {
@@ -877,8 +877,8 @@
    "t2": 8808.7,
    "status": "open",
    "triggered": true,
-   "daysOpen": 1,
-   "pnlPct": 1.78,
+   "daysOpen": 2,
+   "pnlPct": 0.69,
    "from": "09:15"
   },
   {
@@ -893,8 +893,8 @@
    "t2": 2480.55,
    "status": "open",
    "triggered": true,
-   "daysOpen": 1,
-   "pnlPct": -0.1,
+   "daysOpen": 2,
+   "pnlPct": -1.78,
    "from": "09:15"
   },
   {
@@ -907,10 +907,10 @@
    "sl": 4994.35,
    "t1": 5253.7,
    "t2": 5357.5,
-   "status": "open",
+   "status": "target1",
    "triggered": true,
-   "daysOpen": 1,
-   "pnlPct": 0.43,
+   "daysOpen": 2,
+   "pnlPct": 3.05,
    "from": "09:15"
   },
   {
@@ -923,9 +923,9 @@
    "sl": 1651.05,
    "t1": 1734.9,
    "t2": 1768.45,
-   "status": "pending",
+   "status": "not_triggered",
    "triggered": false,
-   "daysOpen": 1,
+   "daysOpen": 2,
    "pnlPct": null,
    "from": "09:15"
   },
@@ -939,10 +939,10 @@
    "sl": 4032.0,
    "t1": 4332.35,
    "t2": 4452.5,
-   "status": "open",
+   "status": "sl",
    "triggered": true,
-   "daysOpen": 1,
-   "pnlPct": -2.39,
+   "daysOpen": 2,
+   "pnlPct": -2.89,
    "from": "09:15"
   },
   {
@@ -957,8 +957,8 @@
    "t2": 1335.2,
    "status": "open",
    "triggered": true,
-   "daysOpen": 1,
-   "pnlPct": -0.12,
+   "daysOpen": 2,
+   "pnlPct": -1.08,
    "from": "09:15"
   },
   {
@@ -971,9 +971,9 @@
    "sl": 264.45,
    "t1": 276.6,
    "t2": 280.65,
-   "status": "pending",
+   "status": "not_triggered",
    "triggered": false,
-   "daysOpen": 1,
+   "daysOpen": 2,
    "pnlPct": null,
    "from": "09:15"
   },
@@ -987,10 +987,10 @@
    "sl": 2081.65,
    "t1": 2186.0,
    "t2": 2227.8,
-   "status": "pending",
-   "triggered": false,
-   "daysOpen": 1,
-   "pnlPct": null,
+   "status": "open",
+   "triggered": true,
+   "daysOpen": 2,
+   "pnlPct": 1.37,
    "from": "09:15"
   },
   {
@@ -1005,8 +1005,8 @@
    "t2": 14587.55,
    "status": "open",
    "triggered": true,
-   "daysOpen": 1,
-   "pnlPct": -0.85,
+   "daysOpen": 2,
+   "pnlPct": -1.39,
    "from": "09:15"
   },
   {
@@ -1019,9 +1019,9 @@
    "sl": 1383.65,
    "t1": 1553.15,
    "t2": 1609.65,
-   "status": "pending",
+   "status": "not_triggered",
    "triggered": false,
-   "daysOpen": 1,
+   "daysOpen": 2,
    "pnlPct": null,
    "from": "09:15"
   },
@@ -1035,9 +1035,9 @@
    "sl": 5665.25,
    "t1": 6146.9,
    "t2": 6307.45,
-   "status": "pending",
+   "status": "not_triggered",
    "triggered": false,
-   "daysOpen": 1,
+   "daysOpen": 2,
    "pnlPct": null,
    "from": "09:15"
   },
@@ -1051,10 +1051,10 @@
    "sl": 1437.3,
    "t1": 1522.7,
    "t2": 1556.85,
-   "status": "open",
+   "status": "sl",
    "triggered": true,
-   "daysOpen": 1,
-   "pnlPct": -0.12,
+   "daysOpen": 2,
+   "pnlPct": -2.32,
    "from": "09:15"
   },
   {
@@ -1069,8 +1069,8 @@
    "t2": 999.75,
    "status": "open",
    "triggered": true,
-   "daysOpen": 1,
-   "pnlPct": -0.07,
+   "daysOpen": 2,
+   "pnlPct": -0.13,
    "from": "09:15"
   },
   {
@@ -1085,8 +1085,8 @@
    "t2": 1743.15,
    "status": "open",
    "triggered": true,
-   "daysOpen": 1,
-   "pnlPct": -0.31,
+   "daysOpen": 2,
+   "pnlPct": -0.5,
    "from": "09:15"
   },
   {
@@ -1101,8 +1101,8 @@
    "t2": 921.2,
    "status": "open",
    "triggered": true,
-   "daysOpen": 1,
-   "pnlPct": 0.28,
+   "daysOpen": 2,
+   "pnlPct": 0.25,
    "from": "09:15"
   },
   {
@@ -1117,8 +1117,8 @@
    "t2": 550.7,
    "status": "open",
    "triggered": true,
-   "daysOpen": 1,
-   "pnlPct": -1.28,
+   "daysOpen": 2,
+   "pnlPct": -0.76,
    "from": "09:15"
   },
   {
@@ -1133,8 +1133,8 @@
    "t2": 848.45,
    "status": "open",
    "triggered": true,
-   "daysOpen": 1,
-   "pnlPct": 1.18,
+   "daysOpen": 2,
+   "pnlPct": -0.89,
    "from": "09:15"
   },
   {
@@ -1147,9 +1147,9 @@
    "sl": 300.8,
    "t1": 315.65,
    "t2": 321.6,
-   "status": "pending",
+   "status": "not_triggered",
    "triggered": false,
-   "daysOpen": 1,
+   "daysOpen": 2,
    "pnlPct": null,
    "from": "09:15"
   },
@@ -1163,9 +1163,9 @@
    "sl": 1118.6,
    "t1": 1177.5,
    "t2": 1201.05,
-   "status": "pending",
+   "status": "not_triggered",
    "triggered": false,
-   "daysOpen": 1,
+   "daysOpen": 2,
    "pnlPct": null,
    "from": "09:15"
   },
@@ -1181,8 +1181,8 @@
    "t2": 1028.45,
    "status": "open",
    "triggered": true,
-   "daysOpen": 1,
-   "pnlPct": 0.63,
+   "daysOpen": 2,
+   "pnlPct": -1.4,
    "from": "09:15"
   },
   {
@@ -1197,8 +1197,8 @@
    "t2": 445.2,
    "status": "open",
    "triggered": true,
-   "daysOpen": 1,
-   "pnlPct": 0.64,
+   "daysOpen": 2,
+   "pnlPct": 0.17,
    "from": "09:15"
   },
   {
@@ -1211,10 +1211,10 @@
    "sl": 4187.6,
    "t1": 4447.55,
    "t2": 4534.2,
-   "status": "pending",
-   "triggered": false,
-   "daysOpen": 0,
-   "pnlPct": null,
+   "status": "open",
+   "triggered": true,
+   "daysOpen": 1,
+   "pnlPct": 0.13,
    "from": "09:15"
   },
   {
@@ -1227,10 +1227,10 @@
    "sl": 1996.6,
    "t1": 2156.65,
    "t2": 2210.0,
-   "status": "pending",
-   "triggered": false,
-   "daysOpen": 0,
-   "pnlPct": null,
+   "status": "open",
+   "triggered": true,
+   "daysOpen": 1,
+   "pnlPct": 1.4,
    "from": "09:15"
   },
   {
@@ -1245,7 +1245,7 @@
    "t2": 3753.3,
    "status": "pending",
    "triggered": false,
-   "daysOpen": 0,
+   "daysOpen": 1,
    "pnlPct": null,
    "from": "09:15"
   },
@@ -1261,7 +1261,7 @@
    "t2": 656.4,
    "status": "pending",
    "triggered": false,
-   "daysOpen": 0,
+   "daysOpen": 1,
    "pnlPct": null,
    "from": "09:15"
   },
@@ -1277,7 +1277,7 @@
    "t2": 859.45,
    "status": "pending",
    "triggered": false,
-   "daysOpen": 0,
+   "daysOpen": 1,
    "pnlPct": null,
    "from": "09:15"
   },
@@ -1293,7 +1293,7 @@
    "t2": 2755.9,
    "status": "pending",
    "triggered": false,
-   "daysOpen": 0,
+   "daysOpen": 1,
    "pnlPct": null,
    "from": "09:15"
   },
@@ -1309,7 +1309,7 @@
    "t2": 1350.05,
    "status": "pending",
    "triggered": false,
-   "daysOpen": 0,
+   "daysOpen": 1,
    "pnlPct": null,
    "from": "09:15"
   },
@@ -1323,10 +1323,10 @@
    "sl": 1878.75,
    "t1": 1986.6,
    "t2": 2029.8,
-   "status": "pending",
-   "triggered": false,
-   "daysOpen": 0,
-   "pnlPct": null,
+   "status": "sl",
+   "triggered": true,
+   "daysOpen": 1,
+   "pnlPct": -2.25,
    "from": "09:15"
   },
   {
@@ -1339,10 +1339,10 @@
    "sl": 937.25,
    "t1": 984.0,
    "t2": 1002.7,
-   "status": "pending",
-   "triggered": false,
-   "daysOpen": 0,
-   "pnlPct": null,
+   "status": "open",
+   "triggered": true,
+   "daysOpen": 1,
+   "pnlPct": -0.36,
    "from": "09:15"
   },
   {
@@ -1355,10 +1355,10 @@
    "sl": 417.95,
    "t1": 440.45,
    "t2": 449.45,
-   "status": "pending",
-   "triggered": false,
-   "daysOpen": 0,
-   "pnlPct": null,
+   "status": "open",
+   "triggered": true,
+   "daysOpen": 1,
+   "pnlPct": -0.93,
    "from": "09:15"
   },
   {
@@ -1373,7 +1373,7 @@
    "t2": 1393.9,
    "status": "pending",
    "triggered": false,
-   "daysOpen": 0,
+   "daysOpen": 1,
    "pnlPct": null,
    "from": "09:15"
   },
@@ -1387,10 +1387,10 @@
    "sl": 5032.85,
    "t1": 5288.6,
    "t2": 5390.9,
-   "status": "pending",
-   "triggered": false,
-   "daysOpen": 0,
-   "pnlPct": null,
+   "status": "open",
+   "triggered": true,
+   "daysOpen": 1,
+   "pnlPct": 0.65,
    "from": "09:15"
   },
   {
@@ -1405,7 +1405,7 @@
    "t2": 6918.45,
    "status": "pending",
    "triggered": false,
-   "daysOpen": 0,
+   "daysOpen": 1,
    "pnlPct": null,
    "from": "09:15"
   },
@@ -1421,7 +1421,7 @@
    "t2": 1341.5,
    "status": "pending",
    "triggered": false,
-   "daysOpen": 0,
+   "daysOpen": 1,
    "pnlPct": null,
    "from": "09:15"
   },
@@ -1435,10 +1435,10 @@
    "sl": 12781.5,
    "t1": 13144.4,
    "t2": 13325.85,
-   "status": "pending",
-   "triggered": false,
-   "daysOpen": 0,
-   "pnlPct": null,
+   "status": "sl",
+   "triggered": true,
+   "daysOpen": 1,
+   "pnlPct": -1.4,
    "from": "09:15"
   },
   {
@@ -1453,7 +1453,7 @@
    "t2": 6143.8,
    "status": "pending",
    "triggered": false,
-   "daysOpen": 0,
+   "daysOpen": 1,
    "pnlPct": null,
    "from": "09:15"
   },
@@ -1469,7 +1469,7 @@
    "t2": 1977.65,
    "status": "pending",
    "triggered": false,
-   "daysOpen": 0,
+   "daysOpen": 1,
    "pnlPct": null,
    "from": "09:15"
   },
@@ -1483,10 +1483,10 @@
    "sl": 425.0,
    "t1": 460.85,
    "t2": 472.8,
-   "status": "pending",
-   "triggered": false,
-   "daysOpen": 0,
-   "pnlPct": null,
+   "status": "open",
+   "triggered": true,
+   "daysOpen": 1,
+   "pnlPct": 2.54,
    "from": "09:15"
   },
   {
@@ -1499,10 +1499,10 @@
    "sl": 405.7,
    "t1": 417.8,
    "t2": 423.85,
-   "status": "pending",
-   "triggered": false,
-   "daysOpen": 0,
-   "pnlPct": null,
+   "status": "sl",
+   "triggered": true,
+   "daysOpen": 1,
+   "pnlPct": -1.47,
    "from": "09:15"
   },
   {
@@ -1517,7 +1517,7 @@
    "t2": 213.0,
    "status": "pending",
    "triggered": false,
-   "daysOpen": 0,
+   "daysOpen": 1,
    "pnlPct": null,
    "from": "09:15"
   },
@@ -1533,7 +1533,7 @@
    "t2": 2942.45,
    "status": "pending",
    "triggered": false,
-   "daysOpen": 0,
+   "daysOpen": 1,
    "pnlPct": null,
    "from": "09:15"
   },
@@ -1549,7 +1549,7 @@
    "t2": 367.8,
    "status": "pending",
    "triggered": false,
-   "daysOpen": 0,
+   "daysOpen": 1,
    "pnlPct": null,
    "from": "09:15"
   },
@@ -1563,10 +1563,10 @@
    "sl": 8176.8,
    "t1": 8628.2,
    "t2": 8808.7,
-   "status": "pending",
-   "triggered": false,
-   "daysOpen": 0,
-   "pnlPct": null,
+   "status": "open",
+   "triggered": true,
+   "daysOpen": 1,
+   "pnlPct": 0.69,
    "from": "09:15"
   },
   {
@@ -1581,7 +1581,7 @@
    "t2": 2480.55,
    "status": "pending",
    "triggered": false,
-   "daysOpen": 0,
+   "daysOpen": 1,
    "pnlPct": null,
    "from": "09:15"
   },
@@ -1597,7 +1597,7 @@
    "t2": 1768.45,
    "status": "pending",
    "triggered": false,
-   "daysOpen": 0,
+   "daysOpen": 1,
    "pnlPct": null,
    "from": "09:15"
   },
@@ -1613,7 +1613,7 @@
    "t2": 4452.5,
    "status": "pending",
    "triggered": false,
-   "daysOpen": 0,
+   "daysOpen": 1,
    "pnlPct": null,
    "from": "09:15"
   },
@@ -1629,7 +1629,7 @@
    "t2": 280.65,
    "status": "pending",
    "triggered": false,
-   "daysOpen": 0,
+   "daysOpen": 1,
    "pnlPct": null,
    "from": "09:15"
   },
@@ -1643,10 +1643,10 @@
    "sl": 2081.65,
    "t1": 2186.0,
    "t2": 2227.8,
-   "status": "pending",
-   "triggered": false,
-   "daysOpen": 0,
-   "pnlPct": null,
+   "status": "open",
+   "triggered": true,
+   "daysOpen": 1,
+   "pnlPct": 1.37,
    "from": "09:15"
   },
   {
@@ -1659,10 +1659,10 @@
    "sl": 13473.5,
    "t1": 14269.25,
    "t2": 14587.55,
-   "status": "pending",
-   "triggered": false,
-   "daysOpen": 0,
-   "pnlPct": null,
+   "status": "open",
+   "triggered": true,
+   "daysOpen": 1,
+   "pnlPct": -1.39,
    "from": "09:15"
   },
   {
@@ -1677,7 +1677,7 @@
    "t2": 1609.65,
    "status": "pending",
    "triggered": false,
-   "daysOpen": 0,
+   "daysOpen": 1,
    "pnlPct": null,
    "from": "09:15"
   },
@@ -1691,10 +1691,10 @@
    "sl": 5132.95,
    "t1": 5314.6,
    "t2": 5387.25,
-   "status": "pending",
-   "triggered": false,
-   "daysOpen": 0,
-   "pnlPct": null,
+   "status": "expired",
+   "triggered": true,
+   "daysOpen": 1,
+   "pnlPct": -0.71,
    "from": "10:18"
   },
   {
@@ -1707,10 +1707,10 @@
    "sl": 9528.5,
    "t1": 9723.0,
    "t2": 9800.8,
-   "status": "pending",
-   "triggered": false,
-   "daysOpen": 0,
-   "pnlPct": null,
+   "status": "sl",
+   "triggered": true,
+   "daysOpen": 1,
+   "pnlPct": -0.81,
    "from": "10:18"
   },
   {
@@ -1723,10 +1723,10 @@
    "sl": 4044.3,
    "t1": 4126.2,
    "t2": 4158.9,
-   "status": "pending",
-   "triggered": false,
-   "daysOpen": 0,
-   "pnlPct": null,
+   "status": "sl",
+   "triggered": true,
+   "daysOpen": 1,
+   "pnlPct": -0.8,
    "from": "10:18"
   },
   {
@@ -1739,10 +1739,10 @@
    "sl": 3130.7,
    "t1": 3190.7,
    "t2": 3214.7,
-   "status": "pending",
-   "triggered": false,
-   "daysOpen": 0,
-   "pnlPct": null,
+   "status": "expired",
+   "triggered": true,
+   "daysOpen": 1,
+   "pnlPct": -0.29,
    "from": "10:18"
   },
   {
@@ -1755,10 +1755,10 @@
    "sl": 2021.3,
    "t1": 2061.55,
    "t2": 2077.65,
-   "status": "pending",
-   "triggered": false,
-   "daysOpen": 0,
-   "pnlPct": null,
+   "status": "target1",
+   "triggered": true,
+   "daysOpen": 1,
+   "pnlPct": 1.19,
    "from": "11:28"
   },
   {
@@ -1771,10 +1771,10 @@
    "sl": 2088.4,
    "t1": 2141.3,
    "t2": 2162.4,
-   "status": "pending",
-   "triggered": false,
-   "daysOpen": 0,
-   "pnlPct": null,
+   "status": "target1",
+   "triggered": true,
+   "daysOpen": 1,
+   "pnlPct": 1.51,
    "from": "11:28"
   },
   {
@@ -1787,10 +1787,10 @@
    "sl": 946.95,
    "t1": 959.55,
    "t2": 964.6,
-   "status": "pending",
-   "triggered": false,
-   "daysOpen": 0,
-   "pnlPct": null,
+   "status": "expired",
+   "triggered": true,
+   "daysOpen": 1,
+   "pnlPct": 0.05,
    "from": "11:28"
   },
   {
@@ -1803,10 +1803,10 @@
    "sl": 297.3,
    "t1": 303.7,
    "t2": 306.2,
-   "status": "pending",
-   "triggered": false,
-   "daysOpen": 0,
-   "pnlPct": null,
+   "status": "expired",
+   "triggered": true,
+   "daysOpen": 1,
+   "pnlPct": -0.55,
    "from": "11:28"
   },
   {
@@ -1819,19 +1819,259 @@
    "sl": 1516.7,
    "t1": 1548.8,
    "t2": 1561.65,
+   "status": "sl",
+   "triggered": true,
+   "daysOpen": 1,
+   "pnlPct": -0.84,
+   "from": "11:28"
+  },
+  {
+   "date": "2026-12-17",
+   "symbol": "SUNPHARMA",
+   "source": "premarket",
+   "setup": "20-Day Breakout",
+   "holdDays": 10,
+   "entry": 2086.4,
+   "sl": 2031.45,
+   "t1": 2196.3,
+   "t2": 2251.25,
    "status": "pending",
    "triggered": false,
    "daysOpen": 0,
    "pnlPct": null,
-   "from": "11:28"
+   "from": "09:15"
+  },
+  {
+   "date": "2026-12-17",
+   "symbol": "LT",
+   "source": "premarket",
+   "setup": "20-Day Breakout",
+   "holdDays": 10,
+   "entry": 4362.25,
+   "sl": 4273.5,
+   "t1": 4539.75,
+   "t2": 4628.5,
+   "status": "pending",
+   "triggered": false,
+   "daysOpen": 0,
+   "pnlPct": null,
+   "from": "09:15"
+  },
+  {
+   "date": "2026-12-17",
+   "symbol": "HDFCBANK",
+   "source": "premarket",
+   "setup": "Momentum",
+   "holdDays": 3,
+   "entry": 881.5,
+   "sl": 864.05,
+   "t1": 907.7,
+   "t2": 925.1,
+   "status": "pending",
+   "triggered": false,
+   "daysOpen": 0,
+   "pnlPct": null,
+   "from": "09:15"
+  },
+  {
+   "date": "2026-12-17",
+   "symbol": "LUPIN",
+   "source": "premarket",
+   "setup": "Momentum",
+   "holdDays": 3,
+   "entry": 2163.15,
+   "sl": 2119.5,
+   "t1": 2228.6,
+   "t2": 2272.3,
+   "status": "pending",
+   "triggered": false,
+   "daysOpen": 0,
+   "pnlPct": null,
+   "from": "09:15"
+  },
+  {
+   "date": "2026-12-17",
+   "symbol": "BHEL",
+   "source": "premarket",
+   "setup": "Momentum",
+   "holdDays": 3,
+   "entry": 449.35,
+   "sl": 436.25,
+   "t1": 469.0,
+   "t2": 482.1,
+   "status": "pending",
+   "triggered": false,
+   "daysOpen": 0,
+   "pnlPct": null,
+   "from": "09:15"
+  },
+  {
+   "date": "2026-12-17",
+   "symbol": "HDFCLIFE",
+   "source": "premarket",
+   "setup": "Momentum",
+   "holdDays": 3,
+   "entry": 614.75,
+   "sl": 599.5,
+   "t1": 637.6,
+   "t2": 652.9,
+   "status": "pending",
+   "triggered": false,
+   "daysOpen": 0,
+   "pnlPct": null,
+   "from": "09:15"
+  },
+  {
+   "date": "2026-12-17",
+   "symbol": "INDIGO",
+   "source": "premarket",
+   "setup": "Momentum",
+   "holdDays": 3,
+   "entry": 5821.8,
+   "sl": 5696.1,
+   "t1": 6010.35,
+   "t2": 6136.05,
+   "status": "pending",
+   "triggered": false,
+   "daysOpen": 0,
+   "pnlPct": null,
+   "from": "09:15"
+  },
+  {
+   "date": "2026-12-17",
+   "symbol": "INDUSINDBK",
+   "source": "premarket",
+   "setup": "Momentum",
+   "holdDays": 3,
+   "entry": 986.5,
+   "sl": 958.35,
+   "t1": 1028.7,
+   "t2": 1056.9,
+   "status": "pending",
+   "triggered": false,
+   "daysOpen": 0,
+   "pnlPct": null,
+   "from": "09:15"
+  },
+  {
+   "date": "2026-12-17",
+   "symbol": "GODREJCP",
+   "source": "premarket",
+   "setup": "EMA Pullback",
+   "holdDays": 10,
+   "entry": 908.25,
+   "sl": 885.15,
+   "t1": 954.45,
+   "t2": 977.55,
+   "status": "pending",
+   "triggered": false,
+   "daysOpen": 0,
+   "pnlPct": null,
+   "from": "09:15"
+  },
+  {
+   "date": "2026-12-17",
+   "symbol": "TATACONSUM",
+   "source": "premarket",
+   "setup": "Momentum",
+   "holdDays": 3,
+   "entry": 1158.15,
+   "sl": 1132.4,
+   "t1": 1196.8,
+   "t2": 1222.5,
+   "status": "pending",
+   "triggered": false,
+   "daysOpen": 0,
+   "pnlPct": null,
+   "from": "09:15"
+  },
+  {
+   "date": "2026-12-17",
+   "symbol": "BRITANNIA",
+   "source": "premarket",
+   "setup": "EMA Pullback",
+   "holdDays": 10,
+   "entry": 4954.95,
+   "sl": 4840.45,
+   "t1": 5183.95,
+   "t2": 5298.45,
+   "status": "pending",
+   "triggered": false,
+   "daysOpen": 0,
+   "pnlPct": null,
+   "from": "09:15"
+  },
+  {
+   "date": "2026-12-17",
+   "symbol": "DABUR",
+   "source": "premarket",
+   "setup": "EMA Pullback",
+   "holdDays": 10,
+   "entry": 403.45,
+   "sl": 393.75,
+   "t1": 422.85,
+   "t2": 432.55,
+   "status": "pending",
+   "triggered": false,
+   "daysOpen": 0,
+   "pnlPct": null,
+   "from": "09:15"
+  },
+  {
+   "date": "2026-12-17",
+   "symbol": "MOTHERSON",
+   "source": "premarket",
+   "setup": "EMA Pullback",
+   "holdDays": 10,
+   "entry": 172.6,
+   "sl": 165.75,
+   "t1": 186.3,
+   "t2": 193.15,
+   "status": "pending",
+   "triggered": false,
+   "daysOpen": 0,
+   "pnlPct": null,
+   "from": "09:15"
+  },
+  {
+   "date": "2026-12-17",
+   "symbol": "HDFCAMC",
+   "source": "premarket",
+   "setup": "EMA Pullback",
+   "holdDays": 10,
+   "entry": 2729.55,
+   "sl": 2645.95,
+   "t1": 2896.75,
+   "t2": 2980.35,
+   "status": "pending",
+   "triggered": false,
+   "daysOpen": 0,
+   "pnlPct": null,
+   "from": "09:15"
+  },
+  {
+   "date": "2026-12-17",
+   "symbol": "TECHM",
+   "source": "premarket",
+   "setup": "EMA Pullback",
+   "holdDays": 10,
+   "entry": 959.2,
+   "sl": 926.25,
+   "t1": 1025.1,
+   "t2": 1058.05,
+   "status": "pending",
+   "triggered": false,
+   "daysOpen": 0,
+   "pnlPct": null,
+   "from": "09:15"
   }
  ],
  "summary": {
-  "total": 115,
-  "closed": 14,
-  "wins": 7,
-  "winRate": 50,
-  "avgPnl": 0.19,
-  "updatedAt": "2026-12-16T11:28+05:30"
+  "total": 130,
+  "closed": 35,
+  "wins": 15,
+  "winRate": 43,
+  "avgPnl": -0.15,
+  "updatedAt": "2026-12-16T19:24+05:30"
  }
 }
