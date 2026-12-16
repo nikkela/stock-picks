@@ -1680,14 +1680,78 @@
    "daysOpen": 0,
    "pnlPct": null,
    "from": "09:15"
+  },
+  {
+   "date": "2026-12-16",
+   "symbol": "TORNTPHARM",
+   "source": "openmarket",
+   "setup": "Opening Range Breakout",
+   "holdDays": 0,
+   "entry": 5205.6,
+   "sl": 5132.95,
+   "t1": 5314.6,
+   "t2": 5387.25,
+   "status": "pending",
+   "triggered": false,
+   "daysOpen": 0,
+   "pnlPct": null,
+   "from": "10:18"
+  },
+  {
+   "date": "2026-12-16",
+   "symbol": "APOLLOHOSP",
+   "source": "openmarket",
+   "setup": "Opening Range Breakout",
+   "holdDays": 0,
+   "entry": 9606.3,
+   "sl": 9528.5,
+   "t1": 9723.0,
+   "t2": 9800.8,
+   "status": "pending",
+   "triggered": false,
+   "daysOpen": 0,
+   "pnlPct": null,
+   "from": "10:18"
+  },
+  {
+   "date": "2026-12-16",
+   "symbol": "BSE",
+   "source": "openmarket",
+   "setup": "Opening Range Breakout",
+   "holdDays": 0,
+   "entry": 4077.05,
+   "sl": 4044.3,
+   "t1": 4126.2,
+   "t2": 4158.9,
+   "status": "pending",
+   "triggered": false,
+   "daysOpen": 0,
+   "pnlPct": null,
+   "from": "10:18"
+  },
+  {
+   "date": "2026-12-16",
+   "symbol": "GRASIM",
+   "source": "openmarket",
+   "setup": "Opening Range Breakout",
+   "holdDays": 0,
+   "entry": 3154.7,
+   "sl": 3130.7,
+   "t1": 3190.7,
+   "t2": 3214.7,
+   "status": "pending",
+   "triggered": false,
+   "daysOpen": 0,
+   "pnlPct": null,
+   "from": "10:18"
   }
  ],
  "summary": {
-  "total": 106,
+  "total": 110,
   "closed": 14,
   "wins": 7,
   "winRate": 50,
   "avgPnl": 0.19,
-  "updatedAt": "2026-12-16T05:44+05:30"
+  "updatedAt": "2026-12-16T10:18+05:30"
  }
 }
