@@ -299,7 +299,10 @@
 
   function applyLive() {
     pfAutoExit();
+    const lt = $("#liveTime");
+    if (lt && live.at) lt.textContent = (marketOpen() ? "● Live · " : "Last price · ") + new Date(live.at).toLocaleTimeString("en-IN", { hour: "numeric", minute: "2-digit", second: "2-digit", timeZone: "Asia/Kolkata" });
     if (state.tab === "portfolio") { renderPortfolio(); }
+    if (state.tab === "history") { renderHistory(); return; }
     const d = state.data[state.tab];
     if (!d?.picks || d.tradeDate !== todayIST()) return;
     for (const p of d.picks) {
@@ -315,14 +318,15 @@
       live.prev[key] = res.k;
     }
     sortCards(d.picks);
-    const lt = $("#liveTime");
-    if (lt && live.at) lt.textContent = (marketOpen() ? "● Live · " : "Last price · ") + new Date(live.at).toLocaleTimeString("en-IN", { hour: "numeric", minute: "2-digit", second: "2-digit", timeZone: "Asia/Kolkata" });
   }
 
   async function refreshLive(force) {
     const today = todayIST();
     const pickSyms = ["premarket", "openmarket"].flatMap(k => state.data[k]?.tradeDate === today ? state.data[k].picks.map(p => p.symbol) : []);
-    const syms = [...new Set([...pickSyms, ...pf.positions.map(p => p.sym)])];
+    // Track Record tab: also price the trades the auto paper account is still holding
+    const autoSyms = state.tab === "history" ? (state.data.history?.trades || []).filter(t => t.status === "open").map(t => t.symbol) : [];
+    const syms = [...new Set([...pickSyms, ...autoSyms, ...pf.positions.map(p => p.sym)])];
+    if (live.busy && force) live.again = true;           // asked mid-fetch (e.g. tab switch): run once more after
     if (live.busy || !syms.length || document.hidden) return;
     if (!force && !marketOpen() && live.at) return;      // after hours: fetch once only
     live.busy = true;
@@ -333,7 +337,7 @@
         fetch(`api/quotes?s=${encodeURIComponent(b.join(","))}`, { cache: "no-store" }).then(r => r.ok ? r.json() : null).catch(() => null)));
       for (const j of res) if (j?.quotes) { Object.assign(live.quotes, j.quotes); live.at = j.at; }
       applyLive();
-    } catch {} finally { live.busy = false; }
+    } catch {} finally { live.busy = false; if (live.again) { live.again = false; refreshLive(true); } }
   }
   setInterval(() => marketOpen() && refreshLive(), 30000);
   document.addEventListener("visibilitychange", () => !document.hidden && refreshLive(true));
@@ -568,13 +572,16 @@
     let busy = [];
     for (const t of d.trades) {
       t._paper = null;
+      // open trades: value at the live price; until it loads, use the last evening's result
+      t._px = t.status === "open" ? ltp(t.symbol) ?? null : null;
+      t._pct = t._px != null ? (t._px / t.entry - 1) * 100 : t.pnlPct;
       if (!t.triggered || t.pnlPct == null) continue;
       busy = busy.filter(end => end >= t.date);
       const q = qtyFor(t.entry);
       if (!q) { t._paper = "price"; continue; }
       if (busy.length >= paper.maxPos) { t._paper = "skip"; skipped++; continue; }
       busy.push(t.status === "open" ? "9999-12-31" : addDays(t.date, Math.max((t.daysOpen || 1) - 1, 0)));
-      const r = q * t.entry * (t.pnlPct / 100);
+      const r = q * t.entry * (t._pct / 100);
       t._paper = r; taken++;
       if (t.status === "open") openPnl += r; else realised += r;
     }
@@ -588,7 +595,7 @@
       const q = qtyFor(t.entry);
       const bought = typeof t._paper === "number";
       const money = bought ? " · " + rsSigned(t._paper) : t._paper === "skip" ? " · skipped (no cash)" : t._paper === "price" ? " · share too costly" : "";
-      const p = t.pnlPct == null ? "" : `<small class="${t.pnlPct >= 0 ? "up" : "down"}">${pct(t.pnlPct)}${money}</small>`;
+      const p = t._pct == null ? "" : `<small class="${t._pct >= 0 ? "up" : "down"}">${pct(t._pct)}${money}</small>`;
       return `<div class="row${bought ? " row-bought" : ""}"><div><b>${bought ? "💼 " : ""}${esc(t.symbol)}</b><small>${esc(t.setup)}</small></div>
         <div><small>${fmtDate(t.date)}${bought ? ` · Qty ${q}` : ""}</small>${inr(t.entry)}</div>
         <div style="text-align:right"><span class="badge ${cls}">${lbl}</span>${p}</div></div>`;
@@ -597,9 +604,9 @@
     const holding = d.trades.filter(t => typeof t._paper === "number" && t.status === "open");
     const holdRows = holding.map(t => {
       const q = qtyFor(t.entry), amt = q * t.entry, v = t._paper;
-      return `<div class="hold"><div><b>${esc(t.symbol)}</b><small>${q} shares × ${inr(t.entry)}</small></div>
-        <div><small>Invested</small><b>${rs(amt)}</b></div>
-        <div style="text-align:right"><small>${pct(t.pnlPct)}</small><b class="${v >= 0 ? "up" : "down"}">${rsSigned(v)}</b></div></div>`;
+      return `<div class="hold"><div><b>${esc(t.symbol)}</b><small>${q} × ${inr(t.entry)}</small><small>${rs(amt)} invested</small></div>
+        <div><small>${t._px != null ? (marketOpen() ? "Live price" : "Last price") : "Last update"}</small><b>${inr(t._px ?? t.entry * (1 + t.pnlPct / 100))}</b><small>${rs(amt + v)} now</small></div>
+        <div style="text-align:right"><small>${pct(t._pct)}</small><b class="${v >= 0 ? "up" : "down"}">${rsSigned(v)}</b></div></div>`;
     }).join("");
     const invested = holding.reduce((sum, t) => sum + qtyFor(t.entry) * t.entry, 0);
     list.innerHTML = `<div class="paper">
@@ -613,7 +620,7 @@
           <div><span>Open P&amp;L</span><b class="${openPnl >= 0 ? "up" : "down"}">${rsSigned(openPnl)}</b></div>
           <div><span>Trades taken</span><b>${taken}${skipped ? `<small style="font-size:12px;color:var(--muted);font-weight:500"> · ${skipped} skipped</small>` : ""}</b></div>
         </div>
-        <p class="paper-note">Automatic, separate from My Trades. Picks that cross their entry are bought with ${rs(perTrade())} each, highest score first; when all ${paper.maxPos} slots are full, new picks are skipped. Prices as of the last update (after market close). Before brokerage and taxes.</p>
+        <p class="paper-note">Automatic, separate from My Trades. Picks that cross their entry are bought with ${rs(perTrade())} each, highest score first; when all ${paper.maxPos} slots are full, new picks are skipped. ${marketOpen() ? "Prices refresh every 30 sec." : "Market closed: showing last prices."} New buys and exits are recorded after market close. Before brokerage and taxes.</p>
       </div>
       <div class="stats">
         <div class="stat"><span>Win rate</span><b>${s.winRate == null ? "—" : s.winRate + "%"}</b></div>
@@ -652,7 +659,8 @@
   function render() {
     $("#list").innerHTML = '<div class="skeleton"></div><div class="skeleton"></div><div class="skeleton"></div>';
     if (state.tab === "portfolio") { renderPortfolio(); refreshLive(true); refreshFlow(true); }
-    else state.tab === "history" ? renderHistory() : renderPicks(state.tab);
+    else if (state.tab === "history") renderHistory().then(() => refreshLive(true));
+    else renderPicks(state.tab);
   }
 
   /* ---------- tabs ---------- */

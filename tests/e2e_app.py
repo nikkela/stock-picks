@@ -233,6 +233,36 @@ with sync_playwright() as p:
     check(not errs, f"no JS errors in D: {errs[:3]}")
     ctx.close()
 
+    # ---------------- F. auto paper account uses live prices ----------------
+    print("F. auto account live prices")
+    s0 = order[0]; e0 = picks[s0]["entry"]
+    trade = dict(date=(TD - timedelta(days=1)).strftime("%Y-%m-%d"), symbol=s0, source="premarket", setup="Momentum", holdDays=3,
+                 entry=e0, sl=picks[s0]["sl"], t1=picks[s0]["t1"], t2=picks[s0]["t2"], status="open", triggered=True, daysOpen=1, pnlPct=-9.99)
+    gone = {**trade, "symbol": "NOQUOTE", "entry": 100, "pnlPct": 1.23}
+    closed = {**trade, "symbol": order[1], "entry": 100, "status": "sl", "pnlPct": -2.5}
+    def hist_route(route):
+        route.fulfill(status=200, content_type="application/json", body=json.dumps({"trades": [trade, gone, closed], "summary": {}}))
+    cap = "localStorage.setItem('paper', JSON.stringify({v:2,capital:200000,maxPos:4}));"
+    for when, label in [(at(10, 30), "Live price"), (at(17, 0), "Last price")]:
+        scenario = {s: "active" for s in order}
+        ctx, pg, errs = new_page(b, when, storage=cap)
+        pg.route("**/data/history.json*", hist_route)
+        pg.click("[data-tab=history]"); pg.wait_for_timeout(900)
+        h = pg.locator(".hold").all_inner_texts()
+        check(len(h) == 2 and label in h[0] and "+0.70%" in h[0], f"open trade valued at {label}: {h}")
+        check("+1.23%" in h[1] and "Last update" in h[1], f"no quote falls back to saved result: {h[1:]}")
+        check("-2.50%" in pg.inner_text(".table").replace("\u2212", "-"), "closed trade keeps its booked result")
+        if label == "Live price":
+            before = pg.inner_text(".paper-big")
+            scenario[s0] = "chase"
+            pg.clock.fast_forward("00:31"); pg.wait_for_timeout(700)
+            check("+1.50%" in pg.locator(".hold").first.inner_text(), "auto account refreshes after 30 sec")
+            check("Live" in pg.inner_text("#liveTime"), "live time shown on track record")
+            check(pg.inner_text(".paper-big") != before, "account total moves with the live price")
+        check(pg.evaluate("document.documentElement.scrollWidth <= window.innerWidth + 1"), "track record fits the phone")
+        check(not errs, f"no JS errors in F: {errs[:3]}")
+        ctx.close()
+
     # ---------------- E. layout: small phone, desktop, dark ----------------
     print("E. layout")
     for vp, dark in [((360, 780), False), ((1280, 900), True), ((768, 1024), False)]:
