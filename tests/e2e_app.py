@@ -222,6 +222,35 @@ with sync_playwright() as p:
     check(not errs, f"no JS errors in C: {errs[:3]}")
     ctx.close()
 
+    # ---------------- C2. no buying or selling when the market is closed ----------------
+    print("C2. trades blocked when closed")
+    held1 = "if(!localStorage.getItem('pf'))localStorage.setItem('pf', JSON.stringify({v:1,start:20000,cash:9000,positions:[{id:1,sym:'SBIN',qty:5,buy:800,time:Date.now(),sl:null,t1:null,t2:null,setup:'Manual'}],closed:[],autoExit:true}));"
+    get_pf = "JSON.parse(localStorage.getItem('pf'))"
+    for when, label in [(at(9, 14), "9:14"), (at(15, 30), "15:30"), (at(20, 0), "20:00"), (at(11, 0, SAT), "Saturday")]:
+        ctx, pg, errs = new_page(b, when, storage=held1)
+        pg.click("[data-tab=portfolio]"); pg.wait_for_timeout(500)
+        check(pg.locator("[data-sell]").is_disabled() and "Market closed" in pg.inner_text("[data-sell]"), f"sell disabled at {label}")
+        pg.fill("#buySym", "SBIN"); pg.click("#buyAny button"); pg.wait_for_timeout(500)
+        check(pg.locator("#bGo").is_disabled() and "Market closed" in pg.inner_text("#bGo"), f"buy disabled at {label}")
+        pg.click("#bMinus")
+        check(pg.locator("#bGo").is_disabled(), f"buy stays disabled after changing qty at {label}")
+        check(not errs, f"no JS errors in C2: {errs[:3]}")
+        ctx.close()
+    # screens opened at 3:29 PM, tapped after 3:30 PM
+    ctx, pg, errs = new_page(b, at(15, 29), storage=held1)
+    pg.click("[data-tab=portfolio]"); pg.wait_for_timeout(500)
+    check(pg.locator("[data-sell]").is_enabled(), "sell enabled at 15:29")
+    pg.fill("#buySym", "SBIN"); pg.click("#buyAny button"); pg.wait_for_timeout(500)
+    check(pg.locator("#bGo").is_enabled(), "buy enabled at 15:29")
+    pg.clock.fast_forward("02:00"); pg.wait_for_timeout(400)
+    pg.evaluate("document.querySelector('#bGo').click()"); pg.wait_for_timeout(400)
+    check("Market closed" in pg.inner_text("#sheetBody"), "late buy tap refused")
+    pg.evaluate("document.querySelector('[data-sell]').click()"); pg.wait_for_timeout(500)
+    pf = pg.evaluate(get_pf)
+    check(len(pf["positions"]) == 1 and not pf["closed"] and pf["cash"] == 9000, "late taps change nothing")
+    check(not errs, f"no JS errors in C2 late: {errs[:3]}")
+    ctx.close()
+
     # ---------------- D. Saturday + 8 AM ----------------
     print("D. Saturday / 8 AM")
     ctx, pg, errs = new_page(b, at(11, 0, SAT))
