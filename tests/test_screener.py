@@ -102,6 +102,38 @@ def test_pending_when_no_bars_yet():
 
 
 # ---------------------------------------------------------------- screener
+def test_trading_days_skip_holidays():
+    from datetime import date
+    assert sc.next_trading_day(date(2026, 12, 24)) == date(2026, 12, 28)   # Christmas Friday + weekend
+    assert not sc.is_trading_day(date(2026, 12, 25)) and sc.is_trading_day(date(2026, 12, 24))
+    assert all(date.fromisoformat(d).weekday() < 5 for d in sc.HOLIDAYS)
+
+
+@pytest.mark.parametrize("hour", [8, 10, 16])
+def test_auto_on_holiday_never_scans_open_market(monkeypatch, hour):
+    from datetime import datetime
+    calls = []
+    monkeypatch.setattr(sc, "now_ist", lambda: datetime(2026, 12, 25, hour, 0, tzinfo=IST))
+    for f in ("run_eod", "run_premarket", "run_openmarket"):
+        monkeypatch.setattr(sc, f, lambda f=f: calls.append(f))
+    sc.run_auto()
+    assert calls == ["run_eod", "run_premarket"]
+
+
+@pytest.mark.parametrize("hour", [8, 16])
+def test_holiday_picks_are_for_next_trading_day(monkeypatch, hour):
+    from datetime import datetime
+    saved = {}
+    monkeypatch.setattr(sc, "now_ist", lambda: datetime(2026, 12, 25, hour, 0, tzinfo=IST))
+    monkeypatch.setattr(sc, "load_symbols", lambda: [])
+    monkeypatch.setattr(sc, "fetch_daily", lambda s: {})
+    monkeypatch.setattr(sc, "market_mood", lambda d: {})
+    monkeypatch.setattr(sc, "write_json", lambda n, o: saved.update({n: o}))
+    monkeypatch.setattr(sc, "add_to_history", lambda *a: None)
+    sc.run_premarket()
+    assert saved["premarket.json"]["tradeDate"] == "2026-12-28"
+
+
 def test_next_trading_day_skips_weekend():
     from datetime import date
     assert sc.next_trading_day(date(2026, 12, 11)) == date(2026, 12, 14)   # Fri -> Mon

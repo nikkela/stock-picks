@@ -18,6 +18,11 @@
   const qtyFor = entry => Math.max(0, Math.floor(perTrade() / entry));
   const rupees = (entry, pnlPct) => qtyFor(entry) * entry * (pnlPct / 100);
 
+  /* ---------- NSE trading days (weekends + holidays.js) ---------- */
+  const HOLIDAYS = window.NSE_HOLIDAYS || {};
+  const ymd = d => `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, "0")}-${String(d.getDate()).padStart(2, "0")}`;
+  const isTradingDay = d => d.getDay() % 6 !== 0 && !HOLIDAYS[ymd(d)];
+
   /* ---------- buy / sell timing ---------- */
   const fmtDT = ms => new Date(ms).toLocaleString("en-IN", { day: "numeric", month: "short", hour: "numeric", minute: "2-digit", timeZone: "Asia/Kolkata" });
   function held(ms) {
@@ -28,7 +33,7 @@
   }
   function addTradingDays(ds, n) {
     const d = new Date(ds + "T00:00:00");
-    while (n > 0) { d.setDate(d.getDate() + 1); if (d.getDay() % 6) n--; }
+    while (n > 0) { d.setDate(d.getDate() + 1); if (isTradingDay(d)) n--; }
     return d;
   }
   // When to buy and by when to sell, for a pick
@@ -59,9 +64,10 @@
     return new Date(d.getTime() + (d.getTimezoneOffset() + 330) * 60000);
   }
   function renderStatus() {
-    const t = istNow(), day = t.getDay(), m = t.getHours() * 60 + t.getMinutes();
+    const t = istNow(), m = t.getHours() * 60 + t.getMinutes();
     let label = "Market Closed", open = false;
-    if (day > 0 && day < 6) {
+    if (HOLIDAYS[ymd(t)]) label = "Holiday · " + HOLIDAYS[ymd(t)];
+    else if (isTradingDay(t)) {
       if (m >= 540 && m < 555) label = "Pre‑Open";
       else if (m >= 555 && m < 930) { label = "Market Open"; open = true; }
       else if (m < 540) label = "Opens 9:15 AM";
@@ -201,10 +207,18 @@
 
   function marketOpen() {
     const t = istNow(), m = t.getHours() * 60 + t.getMinutes();
-    return t.getDay() > 0 && t.getDay() < 6 && m >= 555 && m < 930;
+    return isTradingDay(t) && m >= 555 && m < 930;
   }
-  const CLOSED_MSG = "Market closed. You can buy and sell Mon–Fri, 9:15 AM – 3:30 PM.";
-  const todayIST = () => { const t = istNow(); return `${t.getFullYear()}-${String(t.getMonth() + 1).padStart(2, "0")}-${String(t.getDate()).padStart(2, "0")}`; };
+  function nextOpen() {      // e.g. "Mon, 28 Dec, 9:15 AM"
+    const t = istNow();
+    if (!isTradingDay(t) || t.getHours() * 60 + t.getMinutes() >= 555) do t.setDate(t.getDate() + 1); while (!isTradingDay(t));
+    return t.toLocaleDateString("en-IN", { weekday: "short", day: "numeric", month: "short" }) + ", 9:15 AM";
+  }
+  const closedMsg = () => {
+    const h = HOLIDAYS[todayIST()];
+    return `Market closed${h ? ` today for ${h}` : ""}. You can buy and sell again from ${nextOpen()}.`;
+  };
+  const todayIST = () => ymd(istNow());
 
   // Decide what to do with a pick from the live price + today's high/low
   function decide(p, q) {
@@ -424,7 +438,7 @@
         <div><span>Risk to SL</span><b class="down" id="bRisk"></b></div>
       </div>
       ${levelNote ? `<p class="note">${levelNote} No auto stop loss / target will be set.</p>` : pick ? `<p class="tip">Auto exit at SL ${inr(sl)} or Target 2 ${inr(t2)} · alert at Target 1 ${inr(t1)}${pick.holdDays === 0 ? " · intraday: auto exit 3:15 PM" : ""}</p>` : `<p class="tip">No SL/target for a manual pick. Sell from My Trades during market hours.</p>`}
-      <button class="primary buy-btn" id="bGo">${marketOpen() ? `Buy ${esc(sym)}` : "Market closed"}</button>${marketOpen() ? "" : `<p class="note">${CLOSED_MSG}</p>`}`}
+      <button class="primary buy-btn" id="bGo">${marketOpen() ? `Buy ${esc(sym)}` : "Market closed"}</button>${marketOpen() ? "" : `<p class="note">${closedMsg()}</p>`}`}
       <button class="link" id="closeSheet">Cancel</button>`;
     $("#closeSheet").onclick = closeSheets;
     if (maxQty < 1) return;
@@ -434,7 +448,7 @@
     draw();
     let done = false;
     $("#bGo").onclick = () => {
-      if (!marketOpen()) return alertSheet(CLOSED_MSG);      // sheet may have been opened before the close
+      if (!marketOpen()) return alertSheet(closedMsg());      // sheet may have been opened before the close
       if (done || qty < 1 || qty * price > pf.cash + 0.01) return;
       done = true; $("#bGo").disabled = true;
       pf.cash -= qty * price;
@@ -500,7 +514,7 @@
         </div>
         ${range != null ? `<div class="bar"><i style="width:${range.toFixed(0)}%"></i></div><div class="pos-lv"><span>SL ${inr(p.sl)}</span><span>T1 ${inr(p.t1)}</span><span>T2 ${inr(p.t2)}</span></div>` : ""}
         <div class="flow" data-flow="${esc(p.sym)}" style="margin-top:12px">${flowHTML(flowData.map[p.sym])}</div>
-        <button class="sell-btn" data-sell="${p.id}" ${marketOpen() ? "" : "disabled"}>${marketOpen() ? `Sell ${p.qty} @ ${inr(px)}` : "Market closed · sell from 9:15 AM"}</button></div>`;
+        <button class="sell-btn" data-sell="${p.id}" ${marketOpen() ? "" : "disabled"}>${marketOpen() ? `Sell ${p.qty} @ ${inr(px)}` : `Market closed · opens ${nextOpen()}`}</button></div>`;
     }).join("");
     const total = pf.cash + value, ret = (total / pf.start - 1) * 100;
     const booked = pf.closed.reduce((s, c) => s + c.pnl, 0);
@@ -529,10 +543,10 @@
     $("#pfAuto").onchange = e => { pf.autoExit = e.target.checked; savePf(); };
     $$("[data-sell]").forEach(b => b.onclick = async () => {
       const p = pf.positions.find(x => x.id === Number(b.dataset.sell)); if (!p) return;
-      if (!marketOpen()) { renderPortfolio(); return alertSheet(CLOSED_MSG); }
+      if (!marketOpen()) { renderPortfolio(); return alertSheet(closedMsg()); }
       b.disabled = true; b.textContent = "Getting price…";
       const q = await getQuote(p.sym);
-      if (!marketOpen()) { renderPortfolio(); return alertSheet(CLOSED_MSG); }
+      if (!marketOpen()) { renderPortfolio(); return alertSheet(closedMsg()); }
       sellPosition(p.id, q?.price ?? ltp(p.sym) ?? p.buy, "Manual");
       renderPortfolio();
     });
@@ -572,7 +586,7 @@
     $("#meta").textContent = s.updatedAt ? "Updated " + fmtTime(s.updatedAt) : "";
     // paper trading: capital split into maxPos slots; a slot stays busy until the trade closes
     let realised = 0, openPnl = 0, taken = 0, skipped = 0;
-    const addDays = (ds, n) => { const d = new Date(ds + "T00:00:00"); while (n > 0) { d.setDate(d.getDate() + 1); if (d.getDay() % 6) n--; } return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, "0")}-${String(d.getDate()).padStart(2, "0")}`; };
+    const addDays = (ds, n) => { const d = new Date(ds + "T00:00:00"); while (n > 0) { d.setDate(d.getDate() + 1); if (isTradingDay(d)) n--; } return ymd(d); };
     let busy = [];
     for (const t of d.trades) {
       t._paper = null;
@@ -777,7 +791,7 @@
   // open "After Open" tab automatically during market hours once picks exist
   const t = istNow(), m = t.getHours() * 60 + t.getMinutes();
   render();
-  if (m >= 580 && m < 930 && t.getDay() > 0 && t.getDay() < 6) {
+  if (m >= 580 && m < 930 && isTradingDay(t)) {
     load("openmarket").then(d => { if (d?.picks?.length && d.tradeDate === todayIST() && state.tab === "premarket") $$(".seg")[1].click(); });
   }
   // refresh data every 5 minutes while open

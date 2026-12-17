@@ -251,6 +251,22 @@ with sync_playwright() as p:
     check(not errs, f"no JS errors in C2 late: {errs[:3]}")
     ctx.close()
 
+    # ---------------- C3. NSE holiday (Christmas, Friday) ----------------
+    print("C3. NSE holiday")
+    ctx, pg, errs = new_page(b, datetime(2026, 12, 25, 11, 0, tzinfo=IST), storage=held1)
+    check("Holiday" in pg.inner_text("#mktStatus") and "Christmas" in pg.inner_text("#mktStatus"), "header shows the holiday")
+    pg.click("[data-tab=portfolio]"); pg.wait_for_timeout(500)
+    check(pg.locator("[data-sell]").is_disabled() and "28 Dec" in pg.inner_text("[data-sell]"), f"sell disabled, next open shown: {pg.inner_text('[data-sell]')}")
+    pg.fill("#buySym", "SBIN"); pg.click("#buyAny button"); pg.wait_for_timeout(500)
+    check(pg.locator("#bGo").is_disabled() and "Christmas" in pg.inner_text("#sheetBody") and "28 Dec" in pg.inner_text("#sheetBody"), "buy disabled with reason")
+    check(pg.evaluate("document.documentElement.scrollWidth <= window.innerWidth + 1"), "holiday screen fits the phone")
+    check(not errs, f"no JS errors in C3: {errs[:3]}")
+    ctx.close()
+    ctx, pg, errs = new_page(b, datetime(2026, 12, 28, 11, 0, tzinfo=IST), storage=held1)
+    pg.click("[data-tab=portfolio]"); pg.wait_for_timeout(500)
+    check("Market Open" in pg.inner_text("#mktStatus") and pg.locator("[data-sell]").is_enabled(), "trading works again on Mon 28 Dec")
+    ctx.close()
+
     # ---------------- D. Saturday + 8 AM ----------------
     print("D. Saturday / 8 AM")
     ctx, pg, errs = new_page(b, at(11, 0, SAT))

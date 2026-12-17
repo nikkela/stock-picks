@@ -1,6 +1,6 @@
 // Service worker: app shell offline, data always fresh (network first).
-const CACHE = "stock-picks-v15";
-const SHELL = ["./", "index.html", "style.css", "app.js", "manifest.json", "icons/icon.svg", "icons/icon-192.png", "icons/icon-512.png"];
+const CACHE = "stock-picks-v16";
+const SHELL = ["./", "index.html", "style.css", "holidays.js", "app.js", "manifest.json", "icons/icon.svg", "icons/icon-192.png", "icons/icon-512.png"];
 
 self.addEventListener("install", e => {
   e.waitUntil(caches.open(CACHE).then(c => c.addAll(SHELL)).then(() => self.skipWaiting()));

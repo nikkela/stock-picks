@@ -46,7 +46,8 @@
 
 ## 💡 Ideas for later
 - [ ] Telegram / WhatsApp alert when new picks are published
-- [ ] NSE holiday calendar (skip scans on holidays)
+- [x] NSE holiday calendar (`public/holidays.js`, used by app and scans)
+- [ ] Add the remaining 2027 NSE holidays once the official circular is out
 - [ ] Sector strength view (IT, Bank, Auto…)
 - [ ] Short-sell setups for intraday
 - [ ] Larger stock universe (Nifty 500)

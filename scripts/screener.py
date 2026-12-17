@@ -38,9 +38,22 @@ def now_ist():
     return datetime.now(IST)
 
 
+def load_holidays():
+    """NSE holidays, shared with the app (public/holidays.js)."""
+    txt = (ROOT / "public" / "holidays.js").read_text(encoding="utf-8")
+    return json.loads(txt[txt.index("{"):txt.rindex("}") + 1])
+
+
+HOLIDAYS = load_holidays()
+
+
+def is_trading_day(d):
+    return d.weekday() < 5 and d.strftime("%Y-%m-%d") not in HOLIDAYS
+
+
 def next_trading_day(d):
     d += timedelta(days=1)
-    while d.weekday() >= 5:
+    while not is_trading_day(d):
         d += timedelta(days=1)
     return d
 
@@ -250,9 +263,10 @@ def run_premarket():
     print(f"fetched {len(daily)}/{len(syms)} symbols")
     now = now_ist()
     after_close = now.hour * 60 + now.minute >= 15 * 60 + 30
-    if not after_close:   # use completed candles only: drop today's live/partial bar
+    trading = is_trading_day(now.date())
+    if not after_close or not trading:   # use completed candles only: drop today's live/partial bar
         daily = {s: d.iloc[:-1] if len(d) and d.index[-1].date() == now.date() else d for s, d in daily.items()}
-    trade_date = next_trading_day(now.date()) if after_close else now.date()
+    trade_date = next_trading_day(now.date()) if after_close or not trading else now.date()
     picks = [p for s, d in daily.items() if (p := evaluate(s, d))]
     picks.sort(key=lambda p: p["score"], reverse=True)
     picks = picks[:MAX_PICKS]
@@ -458,9 +472,8 @@ def run_auto():
     """Pick the right job for the current IST time, so late, missed or extra runs are safe."""
     now = now_ist()
     m = now.hour * 60 + now.minute
-    weekend = now.weekday() >= 5
-    if weekend or m >= 15 * 60 + 30:
-        print("auto: after close -> track record + next day's picks")
+    if not is_trading_day(now.date()) or m >= 15 * 60 + 30:
+        print("auto: after close / market holiday -> track record + next day's picks")
         run_eod()
         run_premarket()
     elif m < 9 * 60 + 15:
