@@ -5,7 +5,7 @@
   const pct = n => (n > 0 ? "+" : "") + Number(n).toFixed(2) + "%";
   const esc = s => String(s).replace(/[&<>"']/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
 
-  const state = { tab: "premarket", filter: "All", data: {} };
+  const state = { tab: "premarket", filter: "All", index: null, data: {} };
 
   /* ---------- paper trading settings ---------- */
   const rs = n => (n < 0 ? "−" : "") + "₹" + Math.abs(Math.round(n)).toLocaleString("en-IN");
@@ -102,6 +102,68 @@
       <path d="${d}" fill="none" stroke="${c}" stroke-width="2" stroke-linejoin="round" stroke-linecap="round" vector-effect="non-scaling-stroke"/></svg>`;
   }
 
+  /* ---------- index & sector tags ---------- */
+  const INFO = window.STOCK_INFO || {};
+  function tagsHTML(sym) {
+    const i = INFO[sym]; if (!i) return "";
+    return `<div class="tags">${i.n50 ? `<span class="tag n50">Nifty 50</span>` : ""}<span class="tag">${esc(i.sector)}</span></div>`;
+  }
+  // does a stock belong to the index tile the user tapped?
+  function inIndex(sym, key) {
+    const i = INFO[sym]; if (!i) return false;
+    return key === "nifty" ? i.n50 : key === "psubank" ? i.psuBank : i.key === key;
+  }
+
+  /* ---------- market indices strip (Nifty, Sensex, sectors) ---------- */
+  const ix = { list: [], at: 0, busy: false };
+  const num = n => n == null ? "—" : Number(n).toLocaleString("en-IN", { minimumFractionDigits: 2, maximumFractionDigits: 2 });
+  function ixChart(x, up) {
+    const v = x.spark || []; if (v.length < 2) return `<div class="ix-chart"></div>`;
+    const w = 140, h = 34, all = x.prevClose != null ? [...v, x.prevClose] : v;
+    const min = Math.min(...all), max = Math.max(...all), span = max - min || 1;
+    const y = val => (h - 2 - ((val - min) / span) * (h - 4)).toFixed(1);
+    const d = v.map((val, i) => (i ? "L" : "M") + ((i / (v.length - 1)) * w).toFixed(1) + " " + y(val)).join(" ");
+    const c = up ? "var(--green)" : "var(--red)";
+    return `<svg class="ix-chart" viewBox="0 0 ${w} ${h}" preserveAspectRatio="none" aria-hidden="true">
+      ${x.prevClose != null ? `<line x1="0" x2="${w}" y1="${y(x.prevClose)}" y2="${y(x.prevClose)}" stroke="var(--muted)" stroke-width="1" stroke-dasharray="3 3" vector-effect="non-scaling-stroke" opacity=".7"/>` : ""}
+      <path d="${d}" fill="none" stroke="${c}" stroke-width="1.6" stroke-linejoin="round" vector-effect="non-scaling-stroke"/></svg>`;
+  }
+  function renderIndices() {
+    const rows = ix.list.filter(x => x.price != null);
+    $("#indices").hidden = !rows.length;
+    if (!rows.length) return;
+    const row = $("#ixRow"), keep = row.scrollLeft;
+    row.innerHTML = rows.map(x => {
+      const chg = x.prevClose ? x.price - x.prevClose : 0, up = chg >= 0, cp = x.prevClose ? chg / x.prevClose * 100 : 0;
+      return `<button class="ix ${state.index === x.key ? "on" : ""}" data-ix="${esc(x.key)}" ${x.key === "sensex" ? "data-nofilter" : ""} aria-label="${esc(x.name)} ${num(x.price)}">
+        <div class="ix-top"><span class="ix-name">${esc(x.name)}</span><span class="chg ${up ? "up" : "down"}">${pct(cp)}</span></div>
+        <b class="ix-price">${num(x.price)}</b><small class="ix-pts ${up ? "up" : "down"}">${up ? "+" : "−"}${num(Math.abs(chg))}</small>
+        ${ixChart(x, up)}
+        <div class="ix-oc"><span>Open <b>${num(x.open)}</b></span><span>Prev close <b>${num(x.prevClose)}</b></span></div>
+      </button>`;
+    }).join("");
+    row.scrollLeft = keep;
+    $("#ixTime").textContent = (marketOpen() ? "● Live · " : "Last price · ") + new Date(ix.at).toLocaleTimeString("en-IN", { hour: "numeric", minute: "2-digit", timeZone: "Asia/Kolkata" });
+    $("#ixTime").classList.toggle("on", marketOpen());
+  }
+  async function refreshIndices(force) {
+    if (ix.busy || document.hidden || (!force && !marketOpen() && ix.at)) return;
+    ix.busy = true;
+    try {
+      const r = await fetch("api/indices", { cache: "no-store" });
+      const j = r.ok ? await r.json() : null;
+      if (j?.indices) { ix.list = j.indices; ix.at = j.at; renderIndices(); }
+    } catch {} finally { ix.busy = false; }
+  }
+  setInterval(() => marketOpen() && refreshIndices(), 30000);
+  document.addEventListener("visibilitychange", () => !document.hidden && refreshIndices(true));
+  $("#ixRow").addEventListener("click", e => {
+    const b = e.target.closest(".ix"); if (!b || b.hasAttribute("data-nofilter")) return;
+    const key = state.index === b.dataset.ix ? null : b.dataset.ix;
+    if (state.tab !== "premarket" && state.tab !== "openmarket") $(".seg[data-tab=premarket]").click();
+    state.index = key; renderIndices(); renderPicks(state.tab);
+  });
+
   /* ---------- picks ---------- */
   const tfGroup = p => p.timeframe.split(" ·")[0];
 
@@ -109,7 +171,7 @@
     const up = p.changePct >= 0;
     return `<button class="card" style="animation-delay:${i * 40}ms" data-sym="${esc(p.symbol)}">
       <div class="card-top">
-        <div><div class="sym">${esc(p.symbol)}</div><div class="setup">${esc(p.setupLabel)}</div></div>
+        <div><div class="sym">${esc(p.symbol)}</div><div class="setup">${esc(p.setupLabel)}</div>${tagsHTML(p.symbol)}</div>
         <div class="price" data-price="${esc(p.symbol)}"><b>${inr(p.ltp ?? p.prevClose)}</b><span class="chg ${up ? "up" : "down"}">${pct(p.changePct)}</span></div>
       </div>
       ${spark(p.spark, up)}
@@ -157,12 +219,15 @@
       return;
     }
     renderChips(d.picks);
-    const picks = d.picks.filter(p => state.filter === "All" || tfGroup(p) === state.filter);
+    const picks = d.picks.filter(p => (state.filter === "All" || tfGroup(p) === state.filter) && (!state.index || inIndex(p.symbol, state.index)));
+    const ixName = ix.list.find(x => x.key === state.index)?.name;
+    const ixBar = state.index ? `<div class="ix-filter"><span>Showing <b>${esc(ixName || "index")}</b> stocks · ${picks.length} of ${d.picks.length}</span><button class="ghost-btn" id="ixClear">Show all</button></div>` : "";
     $("#meta").textContent = `${d.picks.length} picks from ${d.scanned} stocks · Updated ${fmtTime(d.generatedAt)}` +
       (d.basedOn ? ` · Based on ${fmtDate(d.basedOn)} close` : "");
     const fit = picks.filter(p => qtyFor(p.entry) > 0).length;
-    list.innerHTML = `<div class="budget">💰 <b>${rs(paper.capital)}</b> → ${paper.maxPos} trades × ${rs(perTrade())}. Take the highest-score picks that reach <b>Buy zone</b> first; stop at ${paper.maxPos} open trades.${fit < picks.length ? ` ${picks.length - fit} pick(s) cost more than ${rs(perTrade())} per share.` : ""} <button class="ghost-btn" id="budgetEdit">Change</button></div>` + picks.map(card).join("");
+    list.innerHTML = ixBar + (state.index && !picks.length ? `<div class="empty"><b>No ${esc(ixName || "")} stocks in today's picks</b>Tap “Show all” to see every pick.</div>` : "") + `<div class="budget">💰 <b>${rs(paper.capital)}</b> → ${paper.maxPos} trades × ${rs(perTrade())}. Take the highest-score picks that reach <b>Buy zone</b> first; stop at ${paper.maxPos} open trades.${fit < picks.length ? ` ${picks.length - fit} pick(s) cost more than ${rs(perTrade())} per share.` : ""} <button class="ghost-btn" id="budgetEdit">Change</button></div>` + picks.map(card).join("");
     $("#budgetEdit").onclick = openPaperSheet;
+    if ($("#ixClear")) $("#ixClear").onclick = () => { state.index = null; renderIndices(); renderPicks(state.tab); };
     applyLive();
     refreshLive();
     refreshFlow();
@@ -497,7 +562,7 @@
       invested += p.qty * p.buy; value += v;
       const range = p.sl && p.t2 ? Math.max(0, Math.min(100, (px - p.sl) / (p.t2 - p.sl) * 100)) : null;
       return `<div class="pos">
-        <div class="card-top"><div><div class="sym">${esc(p.sym)}</div><div class="setup">${esc(p.setup)}</div></div>
+        <div class="card-top"><div><div class="sym">${esc(p.sym)}</div><div class="setup">${esc(p.setup)}</div>${tagsHTML(p.sym)}</div>
           <div class="price"><span class="pl-big ${pl >= 0 ? "up" : "down"}">${rsSigned(pl)}</span><span class="chg ${pl >= 0 ? "up" : "down"}">${pct(plp)}</span></div></div>
         <div class="pos-grid">
           <div><span>Buy price</span><b>${inr(p.buy)}</b></div>
@@ -686,7 +751,7 @@
     $$(".seg").forEach(x => x.classList.remove("active"));
     b.classList.add("active");
     $(".seg-glider").style.transform = `translateX(${i * 100}%)`;
-    state.tab = b.dataset.tab; state.filter = "All";
+    state.tab = b.dataset.tab; state.filter = "All"; state.index = null; renderIndices();
     render();
   }));
   $("#chips").addEventListener("click", e => {
@@ -707,7 +772,7 @@
     const g = v => ((v / p.entry - 1) * 100).toFixed(1) + "%";
     $("#sheetBody").innerHTML = `
       <h2 id="sheetTitle">${esc(p.symbol)}</h2>
-      <p class="sub">${esc(p.setupLabel)} · ${esc(p.timeframe)}</p>
+      <p class="sub">${esc(p.setupLabel)} · ${esc(p.timeframe)}</p>${tagsHTML(p.symbol)}
       ${(() => { const r = state.data[state.tab]?.tradeDate === todayIST() && decide(p, live.quotes[p.symbol]); return r ? `<div class="live sheet-live">${liveHTML(r)}<p class="tip" style="margin:8px 0 0">Live price ${inr(r.price)} · updates every 30 sec in market hours</p></div>` : ""; })()}
       ${spark(p.spark, p.changePct >= 0)}
       <div class="ladder">
@@ -788,6 +853,7 @@
 
   /* ---------- start ---------- */
   renderStatus(); setInterval(renderStatus, 30000);
+  refreshIndices(true);
   // open "After Open" tab automatically during market hours once picks exist
   const t = istNow(), m = t.getHours() * 60 + t.getMinutes();
   render();
