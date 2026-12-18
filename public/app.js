@@ -210,11 +210,13 @@
       el.textContent = `${m.mood} · ${m.advancers}↑ ${m.decliners}↓`;
       el.className = "status mood " + (m.mood === "Bullish" ? "bull" : m.mood === "Bearish" ? "bear" : "");
     }
-    if (!d || !d.picks?.length) {
+    // after-open picks are intraday: only valid on their own trading day
+    const stale = kind === "openmarket" && d?.picks?.length && d.tradeDate !== todayIST();
+    if (!d || !d.picks?.length || stale) {
       $("#chips").innerHTML = "";
       $("#meta").textContent = d?.generatedAt ? "Updated " + fmtTime(d.generatedAt) : "";
       list.innerHTML = `<div class="empty"><b>No picks yet</b>${
-        kind === "openmarket" ? "After-open picks appear around 9:40 AM on trading days." :
+        kind === "openmarket" ? `After-open picks appear around 9:40 AM on trading days.${stale ? ` The last ones were for ${esc(fmtDate(d.tradeDate))} and are no longer valid.` : ""}` :
         d?.note || "Pre-market picks appear around 8:40 AM on trading days."}</div>`;
       return;
     }

@@ -15,6 +15,7 @@ def at(h, m, days=0):
     return (TD + timedelta(days=days)).replace(hour=h, minute=m, tzinfo=IST)
 SAT = 5 - TD.weekday() if TD.weekday() < 5 else 7
 fails, passes = [], 0
+OM_RAW = (__import__("pathlib").Path(__file__).resolve().parent.parent / "public/data/openmarket.json").read_text()
 def ix_row(key, name, prev, price):
     return dict(key=key, name=name, price=price, prevClose=prev, open=prev * 1.001, high=price * 1.002, low=prev * 0.995,
                 time=1, spark=[round(prev * (1 + (price / prev - 1) * i / 20), 2) for i in range(21)])
@@ -74,6 +75,10 @@ def new_page(b, when, vp=(390, 844), dark=False, storage=None):
         d = json.loads(json.dumps(pm)); d["picks"][2]["holdDays"] = 0; d["picks"][2]["timeframe"] = "Intraday"
         route.fulfill(status=200, content_type="application/json", body=json.dumps(d))
     pg.route("**/data/premarket.json*", pm_route)
+    def om_route(route):   # default: no after-open picks for today (A2 overrides this)
+        d = json.loads(OM_RAW); d["tradeDate"] = (TD - timedelta(days=1)).strftime("%Y-%m-%d")
+        route.fulfill(status=200, content_type="application/json", body=json.dumps(d))
+    pg.route("**/data/openmarket.json*", om_route)
     pg.add_init_script("localStorage.setItem('installSeen','1');" + (storage or ""))
     pg.goto(BASE); pg.wait_for_timeout(1200)
     return ctx, pg, errs
@@ -234,12 +239,27 @@ with sync_playwright() as p:
     pg.click("#paperEdit"); pg.wait_for_timeout(300); pg.click("#pPos .chip >> text=2"); pg.click("#pSave"); pg.wait_for_timeout(500)
     check("2 trades at a time" in pg.inner_text(".paper-sub"), "edit amounts saves")
     pg.click("[data-tab=openmarket]"); pg.wait_for_timeout(500)
-    check("No picks yet" in pg.inner_text("#list"), "after-open empty state")
+    check("No picks yet" in pg.inner_text("#list") and pg.locator(".card").count() == 0, "old after-open picks are hidden")
+    check("no longer valid" in pg.inner_text("#list"), "says the old after-open picks have expired")
     # alerts denied
     pg.click("[data-tab=premarket]"); pg.wait_for_timeout(500)
     pg.click("#alertsBtn"); pg.wait_for_timeout(400)
     check("Alerts" in pg.inner_text("#alertsBtn"), "alerts button handles permission")
     check(not errs, f"no JS errors in A: {errs[:3]}")
+    ctx.close()
+
+    # ---------------- A2. today's after-open picks are shown ----------------
+    print("A2. after-open picks for today")
+    om = json.load(open(__import__("pathlib").Path(__file__).resolve().parent.parent / "public/data/openmarket.json"))
+    om["tradeDate"] = pm["tradeDate"]
+    ctx, pg, errs = new_page(b, at(10, 30))
+    pg.route("**/data/openmarket.json*", lambda r: r.fulfill(status=200, content_type="application/json", body=json.dumps(om)))
+    pg.reload(); pg.wait_for_timeout(1200)
+    check(pg.locator(".seg.active").inner_text() == "After Open", "app opens After Open tab when today's picks exist")
+    pg.click("[data-tab=openmarket]"); pg.wait_for_timeout(700)
+    check(pg.locator(".card").count() == len(om["picks"]), f"today's after-open picks shown ({pg.locator('.card').count()}/{len(om['picks'])})")
+    check(pg.locator(".card .tags").count() == len(om["picks"]), "after-open cards have tags")
+    check(not errs, f"no JS errors in A2: {errs[:3]}")
     ctx.close()
 
     # ---------------- B. 15:20 intraday exit ----------------
