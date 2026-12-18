@@ -48,7 +48,7 @@
 - [ ] Telegram / WhatsApp alert when new picks are published
 - [x] NSE holiday calendar (`public/holidays.js`, used by app and scans)
 - [ ] Add the remaining 2027 NSE holidays once the official circular is out
-- [ ] Sector strength view (IT, Bank, Auto…)
+- [x] Live index strip (Nifty, Sensex, sectors) + Nifty 50 / sector tags on stocks (`public/stocks-info.js`)
 - [ ] Short-sell setups for intraday
 - [ ] Larger stock universe (Nifty 500)
 - [ ] Backtest page: win rate of each setup over the last 1 year

@@ -15,6 +15,14 @@ def at(h, m, days=0):
     return (TD + timedelta(days=days)).replace(hour=h, minute=m, tzinfo=IST)
 SAT = 5 - TD.weekday() if TD.weekday() < 5 else 7
 fails, passes = [], 0
+def ix_row(key, name, prev, price):
+    return dict(key=key, name=name, price=price, prevClose=prev, open=prev * 1.001, high=price * 1.002, low=prev * 0.995,
+                time=1, spark=[round(prev * (1 + (price / prev - 1) * i / 20), 2) for i in range(21)])
+INDICES = {"at": 1796889063000, "indices": [ix_row("nifty", "Nifty 50", 24400.5, 24512.3), ix_row("sensex", "Sensex", 80500, 80210.75),
+           ix_row("bank", "Bank Nifty", 52000, 52310), ix_row("fin", "Fin Service", 24000, 24100), ix_row("it", "Nifty IT", 41000, 40800),
+           ix_row("metal", "Nifty Metal", 9000, 9100), ix_row("auto", "Nifty Auto", 23000, 23100), ix_row("pharma", "Nifty Pharma", 22000, 21900),
+           ix_row("fmcg", "Nifty FMCG", 55000, 55100), ix_row("energy", "Nifty Energy", 35000, 35200), ix_row("psubank", "PSU Bank", 7000, 7050),
+           {"key": "realty", "name": "Nifty Realty", "error": 404}]}
 
 def check(cond, msg):
     global passes
@@ -61,6 +69,7 @@ def new_page(b, when, vp=(390, 844), dark=False, storage=None):
         route.fulfill(status=200, content_type="application/json",
                       body=json.dumps({"at": 1, "flow": {x: {"buyPct": 30 + (len(x) * 7) % 45, "volume": 100000, "candles": 40} for x in q.split(",") if x}}))
     pg.route("**/api/flow**", flow_route)
+    pg.route("**/api/indices**", lambda r: r.fulfill(status=200, content_type="application/json", body=json.dumps(INDICES)))
     def pm_route(route):
         d = json.loads(json.dumps(pm)); d["picks"][2]["holdDays"] = 0; d["picks"][2]["timeframe"] = "Intraday"
         route.fulfill(status=200, content_type="application/json", body=json.dumps(d))
@@ -93,6 +102,39 @@ with sync_playwright() as p:
     import re as _re
     nums = list(map(int, _re.findall(r"(\d+)%", lbl)))
     check(len(nums) == 2 and sum(nums) == 100, f"buyers + sellers = 100% ({lbl!r})")
+    # market indices strip
+    tiles = pg.locator("#ixRow .ix")
+    check(tiles.count() == 11, f"11 index tiles, broken one hidden ({tiles.count()})")
+    t0 = tiles.first.inner_text()
+    check("Nifty 50" in t0 and "24,512.30" in t0 and "+0.46%" in t0 and "+111.80" in t0, f"Nifty tile: price + change ({t0!r})")
+    check("Open" in t0 and "24,424.90" in t0 and "Prev close" in t0 and "24,400.50" in t0, "Nifty tile: open & prev close")
+    check("-0.36%" in tiles.nth(1).inner_text() and tiles.nth(1).locator("path[stroke='var(--red)']").count() == 1, "Sensex tile red when down")
+    check(tiles.first.locator("svg line").count() == 1, "chart has prev-close line")
+    check("Live" in pg.inner_text("#ixTime"), "indices marked live in market hours")
+    check(pg.evaluate("document.querySelector('#ixRow').scrollWidth > document.querySelector('#ixRow').clientWidth"), "strip scrolls sideways")
+    # tags on every card
+    tags = pg.evaluate("[...document.querySelectorAll('.card')].map(c => [c.dataset.sym, [...c.querySelectorAll('.tag')].map(t => t.textContent)])")
+    info = pg.evaluate("window.STOCK_INFO")
+    check(all(t and t[-1] == info[s]["sector"] for s, t in tags), f"each card shows its sector: {tags[:3]}")
+    check(all(("Nifty 50" in t) == info[s]["n50"] for s, t in tags), "Nifty 50 tag only on Nifty 50 stocks")
+    # tap a sector tile -> only that sector's picks
+    keys = ["bank", "it", "metal", "auto", "pharma", "fmcg", "energy", "fin"]
+    key = next((k for k in keys if any(info[s]["key"] == k for s, _ in tags)), None)
+    if key:
+        want = sum(info[s]["key"] == key for s, _ in tags)
+        pg.click(f'.ix[data-ix="{key}"]'); pg.wait_for_timeout(400)
+        shown = pg.evaluate("[...document.querySelectorAll('.card')].map(c => c.dataset.sym)")
+        check(len(shown) == want and all(info[s]["key"] == key for s in shown), f"{key} tile shows only {key} picks ({len(shown)}/{want})")
+        check(pg.locator(f'.ix[data-ix="{key}"].on').count() == 1 and "Showing" in pg.inner_text(".ix-filter"), "tapped tile highlighted + banner")
+        pg.click(f'.ix[data-ix="{key}"]'); pg.wait_for_timeout(400)
+        check(pg.locator(".card").count() == 15, "tap again shows all")
+    pg.click('.ix[data-ix="nifty"]'); pg.wait_for_timeout(400)
+    n50 = sum(info[s]["n50"] for s, _ in tags)
+    check(pg.locator(".card").count() == n50, f"Nifty 50 tile shows Nifty 50 picks ({n50})")
+    pg.click("#ixClear"); pg.wait_for_timeout(400)
+    check(pg.locator(".card").count() == 15 and pg.locator(".ix.on").count() == 0, "Show all clears the filter")
+    pg.click('.ix[data-ix="sensex"]'); pg.wait_for_timeout(300)
+    check(pg.locator(".card").count() == 15, "Sensex tile doesn't filter")
     # chips filter
     chips = [c.inner_text() for c in pg.query_selector_all(".chip")]
     if len(chips) > 1:
@@ -217,6 +259,7 @@ with sync_playwright() as p:
     ctx, pg, errs = new_page(b, at(17, 0))
     check("Market Closed" in pg.inner_text("#mktStatus"), "17:00 shows Market Closed")
     check("Last price" in pg.inner_text("#liveTime"), "shows last price label")
+    check("Last price" in pg.inner_text("#ixTime") and pg.locator("#ixRow .ix").count() == 11, "indices show last price after close")
     if intr:
         check("Day over" in pg.inner_text(f'.card[data-sym="{intr[0]}"] .live'), "intraday shows day over after close")
     check(not errs, f"no JS errors in C: {errs[:3]}")
