@@ -447,8 +447,8 @@
     try { localStorage.setItem("alerts", live.alerts ? "1" : "0"); } catch {}
     paintAlertBtn();
   });
-  function alertSheet(msg) {
-    $("#sheetBody").innerHTML = `<h2>Alerts</h2><p class="sub">${esc(msg)}</p><button class="link" id="closeSheet">OK</button>`;
+  function alertSheet(msg, title = "Alerts") {
+    $("#sheetBody").innerHTML = `<h2>${esc(title)}</h2><p class="sub">${esc(msg)}</p><button class="link" id="closeSheet">OK</button>`;
     $("#closeSheet").onclick = closeSheets; openSheet($("#sheet"));
   }
   paintAlertBtn();
@@ -515,7 +515,7 @@
     draw();
     let done = false;
     $("#bGo").onclick = () => {
-      if (!marketOpen()) return alertSheet(closedMsg());      // sheet may have been opened before the close
+      if (!marketOpen()) return alertSheet(closedMsg(), "Market closed");      // sheet may have been opened before the close
       if (done || qty < 1 || qty * price > pf.cash + 0.01) return;
       done = true; $("#bGo").disabled = true;
       pf.cash -= qty * price;
@@ -528,17 +528,73 @@
     };
   }
 
-  function sellPosition(id, price, reason) {
+  // sell all shares of a position, or only `qty` of them (the rest stay open)
+  function sellPosition(id, price, reason, qty) {
     const i = pf.positions.findIndex(p => p.id === id); if (i < 0) return;
     const p = pf.positions[i];
-    pf.positions.splice(i, 1);
-    pf.cash = Math.round((pf.cash + p.qty * price) * 100) / 100;
-    const pnl = p.qty * (price - p.buy);
-    pf.closed.unshift({ ...p, sell: price, sellTime: Date.now(), pnl, reason });
+    const n = Math.max(1, Math.min(p.qty, Math.floor(qty ?? p.qty))), all = n === p.qty;
+    if (all) pf.positions.splice(i, 1); else p.qty -= n;
+    pf.cash = Math.round((pf.cash + n * price) * 100) / 100;
+    const pnl = n * (price - p.buy);
+    pf.closed.unshift({ ...p, qty: n, sell: price, sellTime: Date.now(), pnl, reason });
     pf.closed = pf.closed.slice(0, 200);
     savePf();
-    toast(`${reason === "Manual" ? "Sold" : reason}: ${p.sym} ${rsSigned(pnl)}`);
-    if (live.alerts && reason !== "Manual") notify({ symbol: p.sym, entry: p.buy, sl: p.sl, t1: p.t1 }, { icon: pnl >= 0 ? "🎯" : "🛑", text: `${reason} — paper sold ${p.qty} @ ${inr(price)}`, price });
+    toast(`${reason === "Manual" ? `Sold ${n}${all ? "" : ` of ${n + p.qty}`}` : reason}: ${p.sym} ${rsSigned(pnl)}`);
+    if (live.alerts && reason !== "Manual") notify({ symbol: p.sym, entry: p.buy, sl: p.sl, t1: p.t1 }, { icon: pnl >= 0 ? "🎯" : "🛑", text: `${reason} — paper sold ${n} @ ${inr(price)}`, price });
+  }
+
+  // Sell sheet: choose how many shares, or sell all
+  async function openSellSheet(id) {
+    const closed = () => { renderPortfolio(); alertSheet(closedMsg(), "Market closed"); };
+    let p = pf.positions.find(x => x.id === id); if (!p) return;
+    if (!marketOpen()) return closed();
+    $("#sheetBody").innerHTML = `<h2>Sell · ${esc(p.sym)}</h2><p class="sub">Getting live price…</p>`;
+    openSheet($("#sheet"));
+    const q = await getQuote(p.sym);
+    p = pf.positions.find(x => x.id === id); if (!p) return closeSheets();   // auto-sold meanwhile
+    if (!marketOpen()) return closed();
+    const price = q?.price ?? ltp(p.sym) ?? p.buy, own = p.qty;
+    let qty = own;
+    $("#sheetBody").innerHTML = `
+      <h2>Sell · ${esc(p.sym)}</h2>
+      <p class="sub">● Live price <b style="color:var(--text)">${inr(price)}</b> · you own ${own} at ${inr(p.buy)}</p>
+      <div class="stepper"><button id="sMinus" aria-label="Less">−</button><div><span>Shares to sell</span><b id="sQty"></b></div><button id="sPlus" aria-label="More">+</button></div>
+      <div class="presets" style="justify-content:center">${[[0.25, "25%"], [0.5, "50%"], [0.75, "75%"], [1, "All"]].map(([f, l]) => `<button class="chip" data-f="${f}">${l}</button>`).join("")}</div>
+      <div class="paper-grid">
+        <div><span>You get</span><b id="sGet"></b></div>
+        <div><span>Profit / loss</span><b id="sPnl"></b></div>
+        <div><span>Shares left</span><b id="sLeft"></b></div>
+      </div>
+      <button class="primary danger" id="sGo"></button>
+      <button class="primary secondary" id="sAll">Sell all ${own} shares</button>
+      <button class="link" id="closeSheet">Cancel</button>`;
+    const draw = () => {
+      const pnl = qty * (price - p.buy);
+      $("#sQty").textContent = qty;
+      $("#sGet").textContent = rs(qty * price);
+      $("#sPnl").textContent = rsSigned(pnl); $("#sPnl").className = pnl >= 0 ? "up" : "down";
+      $("#sLeft").textContent = own - qty;
+      $("#sGo").textContent = qty === own ? `Sell all ${own} shares` : `Sell ${qty} of ${own} shares`;
+      $("#sAll").hidden = qty === own;
+      $$(".presets .chip", $("#sheetBody")).forEach(c => c.classList.toggle("on", Math.max(1, Math.floor(own * Number(c.dataset.f))) === qty));
+    };
+    $("#closeSheet").onclick = closeSheets;
+    $("#sMinus").onclick = () => { qty = Math.max(1, qty - 1); draw(); };
+    $("#sPlus").onclick = () => { qty = Math.min(own, qty + 1); draw(); };
+    $$(".presets .chip", $("#sheetBody")).forEach(c => c.onclick = () => { qty = Math.max(1, Math.floor(own * Number(c.dataset.f))); draw(); });
+    let done = false;
+    const sell = n => {
+      if (done) return;
+      if (!marketOpen()) return closed();                       // sheet left open past 3:30 PM
+      const cur = pf.positions.find(x => x.id === id);
+      if (!cur) { closeSheets(); return renderPortfolio(); }      // auto-sold while the sheet was open
+      done = true;
+      sellPosition(id, price, "Manual", Math.min(n, cur.qty));
+      closeSheets(); renderPortfolio();
+    };
+    $("#sGo").onclick = () => sell(qty);
+    $("#sAll").onclick = () => sell(own);
+    draw();
   }
 
   function pfAutoExit() {
@@ -581,7 +637,7 @@
         </div>
         ${range != null ? `<div class="bar"><i style="width:${range.toFixed(0)}%"></i></div><div class="pos-lv"><span>SL ${inr(p.sl)}</span><span>T1 ${inr(p.t1)}</span><span>T2 ${inr(p.t2)}</span></div>` : ""}
         <div class="flow" data-flow="${esc(p.sym)}" style="margin-top:12px">${flowHTML(flowData.map[p.sym])}</div>
-        <button class="sell-btn" data-sell="${p.id}" ${marketOpen() ? "" : "disabled"}>${marketOpen() ? `Sell ${p.qty} @ ${inr(px)}` : `Market closed · opens ${nextOpen()}`}</button></div>`;
+        <button class="sell-btn" data-sell="${p.id}" ${marketOpen() ? "" : "disabled"}>${marketOpen() ? `Sell · ${p.qty} share${p.qty > 1 ? "s" : ""} @ ${inr(px)}` : `Market closed · opens ${nextOpen()}`}</button></div>`;
     }).join("");
     const total = pf.cash + value, ret = (total / pf.start - 1) * 100;
     const booked = pf.closed.reduce((s, c) => s + c.pnl, 0);
@@ -608,15 +664,7 @@
     if (hadFocus) { const i = $("#buySym"); i.focus(); i.setSelectionRange(typed.length, typed.length); }
     $("#buyAny").onsubmit = e => { e.preventDefault(); const v = $("#buySym").value; $("#buySym").value = ""; openBuySheet(v); };
     $("#pfAuto").onchange = e => { pf.autoExit = e.target.checked; savePf(); };
-    $$("[data-sell]").forEach(b => b.onclick = async () => {
-      const p = pf.positions.find(x => x.id === Number(b.dataset.sell)); if (!p) return;
-      if (!marketOpen()) { renderPortfolio(); return alertSheet(closedMsg()); }
-      b.disabled = true; b.textContent = "Getting price…";
-      const q = await getQuote(p.sym);
-      if (!marketOpen()) { renderPortfolio(); return alertSheet(closedMsg()); }
-      sellPosition(p.id, q?.price ?? ltp(p.sym) ?? p.buy, "Manual");
-      renderPortfolio();
-    });
+    $$("[data-sell]").forEach(b => b.onclick = () => openSellSheet(Number(b.dataset.sell)));
     $("#pfReset").onclick = () => {
       $("#sheetBody").innerHTML = `<h2>Reset paper account?</h2><p class="sub">All paper positions and history will be cleared and cash set back to ${rs(PF_START)}.</p>
         <button class="primary danger" id="pfYes">Reset to ${rs(PF_START)}</button><button class="link" id="closeSheet">Cancel</button>`;
