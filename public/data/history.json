@@ -103,7 +103,9 @@
    "status": "sl",
    "triggered": true,
    "daysOpen": 2,
-   "pnlPct": -2.82
+   "pnlPct": -2.82,
+   "boughtAt": "2026-12-10 09:15",
+   "soldAt": "2026-12-11 09:30"
   },
   {
    "date": "2026-12-10",
@@ -148,7 +150,9 @@
    "status": "expired",
    "triggered": true,
    "daysOpen": 4,
-   "pnlPct": 3.07
+   "pnlPct": 3.07,
+   "boughtAt": "2026-12-10 09:15",
+   "soldAt": "2026-12-15 15:25"
   },
   {
    "date": "2026-12-10",
@@ -163,7 +167,9 @@
    "status": "expired",
    "triggered": true,
    "daysOpen": 4,
-   "pnlPct": 2.53
+   "pnlPct": 2.53,
+   "boughtAt": "2026-12-10 09:15",
+   "soldAt": "2026-12-15 15:25"
   },
   {
    "date": "2026-12-10",
@@ -208,7 +214,9 @@
    "status": "sl",
    "triggered": true,
    "daysOpen": 1,
-   "pnlPct": -2.04
+   "pnlPct": -2.04,
+   "boughtAt": "2026-12-10 09:15",
+   "soldAt": "2026-12-10 14:35"
   },
   {
    "date": "2026-12-10",
@@ -223,7 +231,9 @@
    "status": "expired",
    "triggered": true,
    "daysOpen": 4,
-   "pnlPct": 1.69
+   "pnlPct": 1.69,
+   "boughtAt": "2026-12-10 10:15",
+   "soldAt": "2026-12-15 15:25"
   },
   {
    "date": "2026-12-11",
@@ -239,7 +249,9 @@
    "triggered": true,
    "daysOpen": 4,
    "pnlPct": -0.02,
-   "from": "09:15"
+   "from": "09:15",
+   "boughtAt": "2026-12-11 09:15",
+   "soldAt": "2026-12-16 15:25"
   },
   {
    "date": "2026-12-11",
@@ -255,7 +267,9 @@
    "triggered": true,
    "daysOpen": 4,
    "pnlPct": 1.27,
-   "from": "09:15"
+   "from": "09:15",
+   "boughtAt": "2026-12-11 09:25",
+   "soldAt": "2026-12-16 15:25"
   },
   {
    "date": "2026-12-11",
@@ -271,7 +285,9 @@
    "triggered": true,
    "daysOpen": 4,
    "pnlPct": 0.14,
-   "from": "09:15"
+   "from": "09:15",
+   "boughtAt": "2026-12-14 09:15",
+   "soldAt": "2026-12-16 15:25"
   },
   {
    "date": "2026-12-11",
@@ -287,7 +303,9 @@
    "triggered": true,
    "daysOpen": 4,
    "pnlPct": 1.66,
-   "from": "09:15"
+   "from": "09:15",
+   "boughtAt": "2026-12-11 09:15",
+   "soldAt": "2026-12-16 15:25"
   },
   {
    "date": "2026-12-11",
@@ -335,7 +353,9 @@
    "triggered": true,
    "daysOpen": 4,
    "pnlPct": 0.13,
-   "from": "09:15"
+   "from": "09:15",
+   "boughtAt": "2026-12-14 09:15",
+   "soldAt": "2026-12-16 15:25"
   },
   {
    "date": "2026-12-11",
@@ -351,7 +371,9 @@
    "triggered": true,
    "daysOpen": 1,
    "pnlPct": -1.28,
-   "from": "09:15"
+   "from": "09:15",
+   "boughtAt": "2026-12-11 09:15",
+   "soldAt": "2026-12-11 10:20"
   },
   {
    "date": "2026-12-11",
@@ -431,7 +453,9 @@
    "triggered": true,
    "daysOpen": 5,
    "pnlPct": -1.5,
-   "from": "09:15"
+   "from": "09:15",
+   "boughtAt": "2026-12-11 09:20",
+   "soldAt": "2026-12-17 09:35"
   },
   {
    "date": "2026-12-11",
@@ -447,7 +471,9 @@
    "triggered": true,
    "daysOpen": 1,
    "pnlPct": -0.72,
-   "from": "09:15"
+   "from": "09:15",
+   "boughtAt": "2026-12-11 12:20",
+   "soldAt": "2026-12-11 15:25"
   },
   {
    "date": "2026-12-11",
@@ -479,7 +505,9 @@
    "triggered": true,
    "daysOpen": 1,
    "pnlPct": 1.6,
-   "from": "11:24"
+   "from": "11:24",
+   "boughtAt": "2026-12-11 11:25",
+   "soldAt": "2026-12-11 13:20"
   },
   {
    "date": "2026-12-11",
@@ -495,7 +523,9 @@
    "triggered": true,
    "daysOpen": 1,
    "pnlPct": -0.3,
-   "from": "11:24"
+   "from": "11:24",
+   "boughtAt": "2026-12-11 11:25",
+   "soldAt": "2026-12-11 15:25"
   },
   {
    "date": "2026-12-11",
@@ -511,7 +541,9 @@
    "triggered": true,
    "daysOpen": 1,
    "pnlPct": 0.02,
-   "from": "11:24"
+   "from": "11:24",
+   "boughtAt": "2026-12-11 11:25",
+   "soldAt": "2026-12-11 15:25"
   },
   {
    "date": "2026-12-11",
@@ -527,7 +559,9 @@
    "triggered": true,
    "daysOpen": 1,
    "pnlPct": -0.18,
-   "from": "11:24"
+   "from": "11:24",
+   "boughtAt": "2026-12-11 11:25",
+   "soldAt": "2026-12-11 15:25"
   },
   {
    "date": "2026-12-11",
@@ -543,7 +577,9 @@
    "triggered": true,
    "daysOpen": 1,
    "pnlPct": 0.98,
-   "from": "11:24"
+   "from": "11:24",
+   "boughtAt": "2026-12-11 11:25",
+   "soldAt": "2026-12-11 15:25"
   },
   {
    "date": "2026-12-12",
@@ -559,7 +595,9 @@
    "triggered": true,
    "daysOpen": 4,
    "pnlPct": 3.74,
-   "from": "09:15"
+   "from": "09:15",
+   "boughtAt": "2026-12-14 09:15",
+   "soldAt": "2026-12-17 11:50"
   },
   {
    "date": "2026-12-12",
@@ -575,7 +613,9 @@
    "triggered": true,
    "daysOpen": 4,
    "pnlPct": 1.53,
-   "from": "09:15"
+   "from": "09:15",
+   "boughtAt": "2026-12-14 09:15",
+   "soldAt": "2026-12-17 15:25"
   },
   {
    "date": "2026-12-12",
@@ -591,7 +631,9 @@
    "triggered": true,
    "daysOpen": 4,
    "pnlPct": 0.08,
-   "from": "09:15"
+   "from": "09:15",
+   "boughtAt": "2026-12-14 09:15",
+   "soldAt": "2026-12-17 15:25"
   },
   {
    "date": "2026-12-12",
@@ -607,7 +649,9 @@
    "triggered": true,
    "daysOpen": 4,
    "pnlPct": 1.54,
-   "from": "09:15"
+   "from": "09:15",
+   "boughtAt": "2026-12-14 09:15",
+   "soldAt": "2026-12-17 15:25"
   },
   {
    "date": "2026-12-12",
@@ -655,7 +699,9 @@
    "triggered": true,
    "daysOpen": 4,
    "pnlPct": 0.61,
-   "from": "09:15"
+   "from": "09:15",
+   "boughtAt": "2026-12-14 09:15",
+   "soldAt": "2026-12-17 15:25"
   },
   {
    "date": "2026-12-12",
@@ -751,7 +797,9 @@
    "triggered": true,
    "daysOpen": 4,
    "pnlPct": -1.5,
-   "from": "09:15"
+   "from": "09:15",
+   "boughtAt": "2026-12-14 09:15",
+   "soldAt": "2026-12-17 09:35"
   },
   {
    "date": "2026-12-12",
@@ -767,7 +815,9 @@
    "triggered": true,
    "daysOpen": 1,
    "pnlPct": 1.17,
-   "from": "09:15"
+   "from": "09:15",
+   "boughtAt": "2026-12-14 09:15",
+   "soldAt": "2026-12-14 09:15"
   },
   {
    "date": "2026-12-12",
@@ -831,7 +881,9 @@
    "triggered": true,
    "daysOpen": 2,
    "pnlPct": -2.56,
-   "from": "09:15"
+   "from": "09:15",
+   "boughtAt": "2026-12-15 09:15",
+   "soldAt": "2026-12-16 11:05"
   },
   {
    "date": "2026-12-15",
@@ -863,7 +915,9 @@
    "triggered": true,
    "daysOpen": 3,
    "pnlPct": -2.42,
-   "from": "09:15"
+   "from": "09:15",
+   "boughtAt": "2026-12-15 13:15",
+   "soldAt": "2026-12-17 09:30"
   },
   {
    "date": "2026-12-15",
@@ -911,7 +965,9 @@
    "triggered": true,
    "daysOpen": 2,
    "pnlPct": 3.05,
-   "from": "09:15"
+   "from": "09:15",
+   "boughtAt": "2026-12-15 09:15",
+   "soldAt": "2026-12-16 10:25"
   },
   {
    "date": "2026-12-15",
@@ -943,7 +999,9 @@
    "triggered": true,
    "daysOpen": 2,
    "pnlPct": -2.89,
-   "from": "09:15"
+   "from": "09:15",
+   "boughtAt": "2026-12-15 09:15",
+   "soldAt": "2026-12-16 11:35"
   },
   {
    "date": "2026-12-15",
@@ -991,7 +1049,9 @@
    "triggered": true,
    "daysOpen": 3,
    "pnlPct": 2.95,
-   "from": "09:15"
+   "from": "09:15",
+   "boughtAt": "2026-12-16 11:00",
+   "soldAt": "2026-12-17 13:40"
   },
   {
    "date": "2026-12-15",
@@ -1007,7 +1067,9 @@
    "triggered": true,
    "daysOpen": 3,
    "pnlPct": -2.31,
-   "from": "09:15"
+   "from": "09:15",
+   "boughtAt": "2026-12-15 09:15",
+   "soldAt": "2026-12-17 09:15"
   },
   {
    "date": "2026-12-15",
@@ -1055,7 +1117,9 @@
    "triggered": true,
    "daysOpen": 2,
    "pnlPct": -2.32,
-   "from": "09:15"
+   "from": "09:15",
+   "boughtAt": "2026-12-15 09:15",
+   "soldAt": "2026-12-16 15:00"
   },
   {
    "date": "2026-12-15",
@@ -1087,7 +1151,9 @@
    "triggered": true,
    "daysOpen": 3,
    "pnlPct": -2.43,
-   "from": "09:15"
+   "from": "09:15",
+   "boughtAt": "2026-12-15 09:15",
+   "soldAt": "2026-12-17 09:25"
   },
   {
    "date": "2026-12-15",
@@ -1183,7 +1249,9 @@
    "triggered": true,
    "daysOpen": 3,
    "pnlPct": -2.92,
-   "from": "09:15"
+   "from": "09:15",
+   "boughtAt": "2026-12-15 09:15",
+   "soldAt": "2026-12-17 09:15"
   },
   {
    "date": "2026-12-15",
@@ -1311,7 +1379,9 @@
    "triggered": true,
    "daysOpen": 2,
    "pnlPct": 3.5,
-   "from": "09:15"
+   "from": "09:15",
+   "boughtAt": "2026-12-17 10:35",
+   "soldAt": "2026-12-17 12:00"
   },
   {
    "date": "2026-12-16",
@@ -1327,7 +1397,9 @@
    "triggered": true,
    "daysOpen": 1,
    "pnlPct": -2.25,
-   "from": "09:15"
+   "from": "09:15",
+   "boughtAt": "2026-12-16 09:15",
+   "soldAt": "2026-12-16 14:15"
   },
   {
    "date": "2026-12-16",
@@ -1439,7 +1511,9 @@
    "triggered": true,
    "daysOpen": 1,
    "pnlPct": -1.4,
-   "from": "09:15"
+   "from": "09:15",
+   "boughtAt": "2026-12-16 09:15",
+   "soldAt": "2026-12-16 11:35"
   },
   {
    "date": "2026-12-16",
@@ -1503,7 +1577,9 @@
    "triggered": true,
    "daysOpen": 1,
    "pnlPct": -1.47,
-   "from": "09:15"
+   "from": "09:15",
+   "boughtAt": "2026-12-16 09:15",
+   "soldAt": "2026-12-16 14:05"
   },
   {
    "date": "2026-12-16",
@@ -1647,7 +1723,9 @@
    "triggered": true,
    "daysOpen": 2,
    "pnlPct": 2.95,
-   "from": "09:15"
+   "from": "09:15",
+   "boughtAt": "2026-12-16 11:00",
+   "soldAt": "2026-12-17 13:40"
   },
   {
    "date": "2026-12-16",
@@ -1663,7 +1741,9 @@
    "triggered": true,
    "daysOpen": 2,
    "pnlPct": -2.31,
-   "from": "09:15"
+   "from": "09:15",
+   "boughtAt": "2026-12-16 09:15",
+   "soldAt": "2026-12-17 09:15"
   },
   {
    "date": "2026-12-16",
@@ -1695,7 +1775,9 @@
    "triggered": true,
    "daysOpen": 1,
    "pnlPct": -0.71,
-   "from": "10:18"
+   "from": "10:18",
+   "boughtAt": "2026-12-16 10:20",
+   "soldAt": "2026-12-16 15:25"
   },
   {
    "date": "2026-12-16",
@@ -1711,7 +1793,9 @@
    "triggered": true,
    "daysOpen": 1,
    "pnlPct": -0.81,
-   "from": "10:18"
+   "from": "10:18",
+   "boughtAt": "2026-12-16 10:20",
+   "soldAt": "2026-12-16 12:30"
   },
   {
    "date": "2026-12-16",
@@ -1727,7 +1811,9 @@
    "triggered": true,
    "daysOpen": 1,
    "pnlPct": -0.8,
-   "from": "10:18"
+   "from": "10:18",
+   "boughtAt": "2026-12-16 10:20",
+   "soldAt": "2026-12-16 11:05"
   },
   {
    "date": "2026-12-16",
@@ -1743,7 +1829,9 @@
    "triggered": true,
    "daysOpen": 1,
    "pnlPct": -0.29,
-   "from": "10:18"
+   "from": "10:18",
+   "boughtAt": "2026-12-16 10:20",
+   "soldAt": "2026-12-16 15:25"
   },
   {
    "date": "2026-12-16",
@@ -1759,7 +1847,9 @@
    "triggered": true,
    "daysOpen": 1,
    "pnlPct": 1.19,
-   "from": "11:28"
+   "from": "11:28",
+   "boughtAt": "2026-12-16 11:30",
+   "soldAt": "2026-12-16 11:30"
   },
   {
    "date": "2026-12-16",
@@ -1775,7 +1865,9 @@
    "triggered": true,
    "daysOpen": 1,
    "pnlPct": 1.51,
-   "from": "11:28"
+   "from": "11:28",
+   "boughtAt": "2026-12-16 11:30",
+   "soldAt": "2026-12-16 13:25"
   },
   {
    "date": "2026-12-16",
@@ -1791,7 +1883,9 @@
    "triggered": true,
    "daysOpen": 1,
    "pnlPct": 0.05,
-   "from": "11:28"
+   "from": "11:28",
+   "boughtAt": "2026-12-16 11:30",
+   "soldAt": "2026-12-16 15:25"
   },
   {
    "date": "2026-12-16",
@@ -1807,7 +1901,9 @@
    "triggered": true,
    "daysOpen": 1,
    "pnlPct": -0.55,
-   "from": "11:28"
+   "from": "11:28",
+   "boughtAt": "2026-12-16 11:30",
+   "soldAt": "2026-12-16 15:25"
   },
   {
    "date": "2026-12-16",
@@ -1823,7 +1919,9 @@
    "triggered": true,
    "daysOpen": 1,
    "pnlPct": -0.84,
-   "from": "11:28"
+   "from": "11:28",
+   "boughtAt": "2026-12-16 11:30",
+   "soldAt": "2026-12-16 11:35"
   },
   {
    "date": "2026-12-17",
@@ -2239,7 +2337,9 @@
    "triggered": true,
    "daysOpen": 1,
    "pnlPct": 0.16,
-   "from": "09:15"
+   "from": "09:15",
+   "boughtAt": "2026-12-17 15:20",
+   "soldAt": "2026-12-17 15:25"
   },
   {
    "date": "2026-12-18",
@@ -2792,6 +2892,6 @@
   "wins": 24,
   "winRate": 47,
   "avgPnl": -0.07,
-  "updatedAt": "2026-12-18T12:06+05:30"
+  "updatedAt": "2026-12-18T14:42+05:30"
  }
 }
