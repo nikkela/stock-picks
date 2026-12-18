@@ -320,3 +320,12 @@ h1 { margin: 0; font-size: clamp(34px, 6vw, 48px); font-weight: 700; letter-spac
 .tag { font-size: 11px; font-weight: 600; line-height: 1; padding: 4px 7px; border-radius: 999px; background: var(--seg); color: var(--muted); white-space: nowrap; }
 .tag.n50 { background: rgba(0,113,227,.12); color: var(--blue); }
 .sheet .tags { margin: -8px 0 12px; }
+
+/* Record: buy / sell times and day groups */
+.row-times, .hold .row-times { grid-column: 1 / -1; display: flex; flex-wrap: wrap; gap: 4px 14px; font-size: 12px; color: var(--muted); margin-top: -2px; }
+.row-times b { color: var(--text); font-weight: 600; }
+.days { grid-column: 1 / -1; display: flex; flex-direction: column; gap: 8px; }
+.day-head { display: flex; justify-content: space-between; align-items: baseline; gap: 8px; margin: 10px 4px 0; font-size: 15px; }
+.day-head span:last-child { font-size: 13px; color: var(--muted); font-weight: 500; }
+.more-btn { margin-top: 10px; width: 100%; padding: 13px; border-radius: 14px; background: var(--card); box-shadow: var(--shadow); color: var(--blue); font-weight: 600; font-size: 15px; }
+.more-btn:active { opacity: .7; }

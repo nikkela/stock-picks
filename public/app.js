@@ -723,7 +723,17 @@
     // order: bought (open first, then closed) → skipped → waiting → not triggered; newest first inside
     const grpOf = t => typeof t._paper === "number" ? (t.status === "open" ? 0 : 1) : t._paper === "skip" ? 2 : t.status === "pending" ? 3 : 4;
     const ordered = d.trades.map((t, i) => ({ t, i })).sort((x, y) => grpOf(x.t) - grpOf(y.t) || y.t.date.localeCompare(x.t.date) || x.i - y.i).map(x => x.t);
-    const rows = ordered.slice(0, 150).map(t => {
+    // when the trade was bought, and when it was sold or must be sold by
+    const fmtWhen = s => { const [dd, tt] = String(s).split(" "); if (!tt) return fmtDate(dd); const [h, m] = tt.split(":").map(Number);
+      return `${fmtDate(dd)}, ${(h % 12) || 12}:${String(m).padStart(2, "0")} ${h < 12 ? "AM" : "PM"}`; };
+    const timesHTML = t => {
+      if (!t.triggered) return "";
+      const buy = t.boughtAt ? `<span>🟢 Bought <b>${esc(fmtWhen(t.boughtAt))}</b></span>` : "";
+      const sell = t.soldAt ? `<span>🔴 Sold <b>${esc(fmtWhen(t.soldAt))}</b></span>`
+        : t.status === "open" ? `<span>🔴 Sell by <b>${esc(timing(t, t.date).sell.replace(/^By /, ""))}</b></span>` : "";
+      return buy || sell ? `<div class="row-times">${buy}${sell}</div>` : "";
+    };
+    const row = t => {
       const [lbl, cls] = STATUS[t.status] || [t.status, "b-none"];
       const q = qtyFor(t.entry);
       const bought = typeof t._paper === "number";
@@ -731,15 +741,29 @@
       const p = t._pct == null ? "" : `<small class="${t._pct >= 0 ? "up" : "down"}">${pct(t._pct)}${money}</small>`;
       return `<div class="row${bought ? " row-bought" : ""}"><div><b>${bought ? "💼 " : ""}${esc(t.symbol)}</b><small>${esc(t.setup)}</small></div>
         <div><small>${fmtDate(t.date)}${bought ? ` · Qty ${q}` : ""}</small>${inr(t.entry)}</div>
-        <div style="text-align:right"><span class="badge ${cls}">${lbl}</span>${p}</div></div>`;
+        <div style="text-align:right"><span class="badge ${cls}">${lbl}</span>${p}</div>${timesHTML(t)}</div>`;
+    };
+    // latest picks (today / next trading day) on top; older days behind a button
+    const today = todayIST();
+    const latestDate = d.trades.reduce((m, t) => t.date > m ? t.date : m, "");
+    const isTop = t => today <= latestDate ? t.date >= today : t.date === latestDate;
+    const byDay = list => [...new Set(list.map(t => t.date))].sort().reverse().map(day => {
+      const ts = list.filter(t => t.date === day), nb = ts.filter(t => typeof t._paper === "number").length;
+      const when = day === today ? "Today" : day > today ? "Next trading day" : new Date(day + "T00:00:00").toLocaleDateString("en-IN", { weekday: "short" });
+      return `<h4 class="day-head"><span>${when} · ${fmtDate(day)}</span><span>${ts.length} pick${ts.length > 1 ? "s" : ""}${nb ? ` · ${nb} bought` : ""}</span></h4><div class="table">${ts.map(row).join("")}</div>`;
     }).join("");
+    const top = ordered.filter(isTop), prev = ordered.filter(t => !isTop(t));
+    const oldest = prev.reduce((m, t) => !m || t.date < m ? t.date : m, "");
+    const rows = byDay(top) + (prev.length ? `
+      <button class="more-btn" id="histMore" aria-expanded="${state.histAll ? "true" : "false"}">${state.histAll ? "Hide previous history" : `Show previous history · ${prev.length} picks since ${fmtDate(oldest)}`}</button>
+      ${state.histAll ? byDay(prev) : ""}` : "");
     // shares held by the ₹ account right now
     const holding = d.trades.filter(t => typeof t._paper === "number" && t.status === "open");
     const holdRows = holding.map(t => {
       const q = qtyFor(t.entry), amt = q * t.entry, v = t._paper;
       return `<div class="hold"><div><b>${esc(t.symbol)}</b><small>${q} × ${inr(t.entry)}</small><small>${rs(amt)} invested</small></div>
         <div><small>${t._px != null ? (marketOpen() ? "Live price" : "Last price") : "Last update"}</small><b>${inr(t._px ?? t.entry * (1 + t.pnlPct / 100))}</b><small>${rs(amt + v)} now</small></div>
-        <div style="text-align:right"><small>${pct(t._pct)}</small><b class="${v >= 0 ? "up" : "down"}">${rsSigned(v)}</b></div></div>`;
+        <div style="text-align:right"><small>${pct(t._pct)}</small><b class="${v >= 0 ? "up" : "down"}">${rsSigned(v)}</b></div>${timesHTML(t)}</div>`;
     }).join("");
     const invested = holding.reduce((sum, t) => sum + qtyFor(t.entry) * t.entry, 0);
     list.innerHTML = `<div class="paper">
@@ -760,8 +784,12 @@
         <div class="stat"><span>Closed trades</span><b>${s.closed ?? 0}</b></div>
         <div class="stat"><span>Avg. result</span><b class="${(s.avgPnl ?? 0) >= 0 ? "up" : "down"}">${s.avgPnl == null ? "—" : pct(s.avgPnl)}</b></div>
         <div class="stat"><span>Total tracked</span><b>${s.total ?? 0}</b></div>
-      </div><h3 class="sec">All picks <span>💼 = bought by auto account</span></h3><div class="table">${rows}</div>`;
+      </div><h3 class="sec">Picks <span>💼 = bought by auto account</span></h3><div class="days">${rows}</div>`;
     $("#paperEdit").onclick = openPaperSheet;
+    if ($("#histMore")) $("#histMore").onclick = () => {
+      state.histAll = !state.histAll; renderHistory();
+      if (!state.histAll) $("#histMore")?.scrollIntoView({ block: "center" });
+    };
   }
 
   function openPaperSheet() {

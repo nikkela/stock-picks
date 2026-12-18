@@ -66,6 +66,48 @@ def test_dip_before_entry_then_target():
     assert t["status"] == "target1"
 
 
+def test_buy_and_sell_times_from_5min_candles():
+    t = trade(holdDays=0, entry=100, sl=99, t1=101, t2=102)
+    i = intra("2026-12-07", [[99.5, 99.6, 98.5, 98.8], [98.8, 100.3, 98.7, 100.2], [100.2, 100.4, 100.1, 100.3], [100.3, 101.4, 100.1, 101.2]])
+    sc.evaluate_trade(t, daily([[99.5, 101.4, 98.5, 101.2]]), i)
+    assert t["status"] == "target1" and t["boughtAt"] == "2026-12-07 09:20" and t["soldAt"] == "2026-12-07 09:30"
+
+
+def test_times_from_daily_candles_and_open_trade():
+    t = trade(holdDays=10)
+    d = daily([[97, 99, 96, 98], [98, 101, 97, 100.5], [100.5, 116, 100, 115.5]])
+    sc.evaluate_trade(t, d)
+    assert t["boughtAt"] == "2026-12-08" and t["soldAt"] == "2026-12-09"
+    t = trade(holdDays=10)
+    sc.evaluate_trade(t, d.iloc[:2])
+    assert t["status"] == "open" and t["boughtAt"] == "2026-12-08" and t["soldAt"] is None
+
+
+def test_time_exit_and_not_triggered_times():
+    t = trade(holdDays=0, entry=100, sl=99, t1=105, t2=106)
+    i = intra("2026-12-07", [[99.5, 100.2, 99.4, 100], [100, 100.4, 99.8, 100.1], [100.1, 100.3, 99.9, 100.2]])
+    sc.evaluate_trade(t, daily([[99.5, 100.4, 99.4, 100.2]]), i)
+    assert t["status"] == "expired" and t["boughtAt"] == "2026-12-07 09:15" and t["soldAt"] == "2026-12-07 09:25"
+    t = trade(holdDays=0)
+    sc.evaluate_trade(t, daily([[97, 99, 96, 98]]))
+    assert t["boughtAt"] is None and t["soldAt"] is None
+
+
+def test_backfill_only_adds_times(monkeypatch):
+    d = daily([[97, 99, 96, 98], [98, 101, 97, 100.5], [100.5, 116, 100, 115.5]])
+    good = sc.evaluate_trade(trade(holdDays=10), d); good.pop("boughtAt"); good.pop("soldAt")
+    wrong = dict(good, symbol="Y", pnlPct=3.0)           # stored result differs -> leave it alone
+    saved = {}
+    monkeypatch.setattr(sc, "read_json", lambda n, dflt: {"trades": [good, wrong]})
+    monkeypatch.setattr(sc, "fetch_daily", lambda s: {"X": d, "Y": d})
+    monkeypatch.setattr(sc, "fetch_intraday", lambda *a, **k: {})
+    monkeypatch.setattr(sc, "write_json", lambda n, o: saved.update({n: o}))
+    sc.run_backfill_times()
+    a, b = saved["history.json"]["trades"]
+    assert a["boughtAt"] == "2026-12-08" and a["soldAt"] == "2026-12-09" and a["status"] == "target2"
+    assert "boughtAt" not in b and b["pnlPct"] == 3.0
+
+
 def test_intraday_not_triggered():
     t = trade(holdDays=0)
     sc.evaluate_trade(t, daily([[97, 99, 96, 98]]))

@@ -408,6 +408,49 @@ with sync_playwright() as p:
         check(not errs, f"no JS errors in F: {errs[:3]}")
         ctx.close()
 
+    # ---------------- G. record: buy/sell times, latest first, previous behind a button ----------------
+    print("G. record times + previous history")
+    ds = lambda n: (TD + timedelta(days=n)).strftime("%Y-%m-%d")
+    s0, s1, s2 = order[0], order[1], order[2]
+    base = dict(source="premarket", setup="Momentum", sl=90, t1=110, t2=120, daysOpen=1)
+    G = [dict(base, date=ds(0), symbol=s0, holdDays=3, entry=100, status="open", triggered=True, pnlPct=1.0, boughtAt=ds(0) + " 09:35", soldAt=None),
+         dict(base, date=ds(0), symbol=s1, holdDays=0, entry=100, status="pending", triggered=False, pnlPct=None),
+         dict(base, date=ds(3), symbol=s2, holdDays=3, entry=100, status="pending", triggered=False, pnlPct=None),
+         dict(base, date=ds(-1), symbol=s1, holdDays=0, entry=100, status="sl", triggered=True, pnlPct=-2.0, boughtAt=ds(-1) + " 13:05", soldAt=ds(-1) + " 14:40"),
+         dict(base, date=ds(-1), symbol=s2, holdDays=0, entry=100, status="target1", triggered=True, pnlPct=3.0),   # older trade: no times saved
+         dict(base, date=ds(-2), symbol=s0, holdDays=5, entry=100, status="expired", triggered=True, pnlPct=0.5, boughtAt=ds(-2), soldAt=ds(1) + " 15:25")]
+    ctx, pg, errs = new_page(b, at(11, 0), storage="localStorage.setItem('paper', JSON.stringify({v:2,capital:200000,maxPos:4}));")
+    pg.route("**/data/history.json*", lambda r: r.fulfill(status=200, content_type="application/json", body=json.dumps({"trades": G, "summary": {}})))
+    pg.click("[data-tab=history]"); pg.wait_for_timeout(800)
+    heads = pg.locator(".day-head").all_inner_texts()
+    check(len(heads) == 2 and heads[0].startswith("Next trading day") and heads[1].startswith("Today"), f"latest days on top: {heads}")
+    check(pg.locator(".days .row").count() == 3, f"only latest picks shown first ({pg.locator('.days .row').count()})")
+    more = pg.inner_text("#histMore")
+    check("Show previous history" in more and "3 picks" in more, f"previous history button: {more!r}")
+    r0 = pg.locator(f".days .row:has-text('{s0}')").first.inner_text()
+    check("Bought" in r0 and "9:35 AM" in r0 and "Sell by" in r0 and "3:15 PM" in r0, f"open trade: bought time + sell by ({r0!r})")
+    hold = pg.locator(".hold").first.inner_text()
+    check("Bought" in hold and "9:35 AM" in hold and "Sell by" in hold, f"held shares show bought + sell by ({hold!r})")
+    check("Bought" not in pg.locator(f".days .row:has-text('{s1}')").first.inner_text(), "waiting pick shows no buy time")
+    pg.click("#histMore"); pg.wait_for_timeout(500)
+    heads = pg.locator(".day-head").all_inner_texts()
+    check(len(heads) == 4 and pg.locator(".days .row").count() == 6, f"all days after tapping: {heads}")
+    dates = [h.split(" · ")[1].split("\n")[0] for h in heads]
+    check(heads[2].split(" · ")[0] not in ("Today", "Next trading day"), "older days labelled by weekday")
+    old = pg.locator(f".days .table >> nth=2 >> .row:has-text('{s1}')").inner_text()
+    check("1:05 PM" in old and "Sold" in old and "2:40 PM" in old, f"closed trade: bought + sold times ({old!r})")
+    no_t = pg.locator(f".days .table >> nth=2 >> .row:has-text('{s2}')").inner_text()
+    check("Bought" not in no_t and "Sold" not in no_t, "trade without saved times shows none")
+    exp = pg.locator(".days .table >> nth=3 >> .row").inner_text()
+    check("Bought" in exp and "Sold" in exp and "3:25 PM" in exp, f"date-only buy + time exit ({exp!r})")
+    check("Hide previous history" in pg.inner_text("#histMore"), "button switches to Hide")
+    pg.click("#histMore"); pg.wait_for_timeout(400)
+    check(pg.locator(".days .row").count() == 3, "Hide collapses back")
+    check(pg.evaluate("document.documentElement.scrollWidth <= window.innerWidth + 1"), "record fits the phone")
+    check(not errs, f"no JS errors in G: {errs[:3]}")
+    pg.screenshot(path="/tmp/claude-0/-home-claude-stock-picks/cf2618a5-7247-5297-a420-2482a8ad95cb/scratchpad/record.png", full_page=True)
+    ctx.close()
+
     # ---------------- E. layout: small phone, desktop, dark ----------------
     print("E. layout")
     for vp, dark in [((360, 780), False), ((1280, 900), True), ((768, 1024), False)]:

@@ -366,26 +366,34 @@ def summarize(hist):
     return hist
 
 
-def walk_bars(bars, t, trig):
+def when(ts, intraday):
+    """Candle time as text: '2026-12-16 09:35' for 5-min candles, '2026-12-16' for daily ones."""
+    return ts.strftime("%Y-%m-%d %H:%M" if intraday else "%Y-%m-%d")
+
+
+def walk_bars(bars, t, trig, times=None, intraday=False):
     """Replay candles in time order. Returns (trig, result, last_close).
     result is (status, exit_price) when SL/target is hit, else None.
-    Within one candle the stop loss is checked first (conservative)."""
+    Within one candle the stop loss is checked first (conservative).
+    `times` (a dict) gets "buy" = entry candle, "sell" = exit candle, "last" = last candle seen."""
     last = None
-    for _, b in bars.iterrows():
+    times = {} if times is None else times
+    for ts, b in bars.iterrows():
         entry_bar = False
+        if trig:
+            times["last"] = when(ts, intraday)
         if not trig:
             if b["High"] < t["entry"]:
                 continue
             trig, entry_bar = True, True
+            times["buy"] = times["last"] = when(ts, intraday)
         # on the candle that triggers the entry, a low reached while the price was still
         # climbing up to the entry doesn't count: only a close below the SL does
         sl_hit = (b["Close"] <= t["sl"]) if (entry_bar and b["Open"] < t["entry"]) else (b["Low"] <= t["sl"])
-        if sl_hit:
-            return trig, ("sl", t["sl"]), b["Close"]
-        if b["High"] >= t["t2"]:
-            return trig, ("target2", t["t2"]), b["Close"]
-        if b["High"] >= t["t1"]:
-            return trig, ("target1", t["t1"]), b["Close"]
+        res = ("sl", t["sl"]) if sl_hit else ("target2", t["t2"]) if b["High"] >= t["t2"] else ("target1", t["t1"]) if b["High"] >= t["t1"] else None
+        if res:
+            times["sell"] = when(ts, intraday)
+            return trig, res, b["Close"]
         last = b["Close"]
     return trig, None, last
 
@@ -397,17 +405,20 @@ def evaluate_trade(t, daily_df, intra_df=None):
     if t["source"] == "openmarket":
         days = days.iloc[:1]
     status, trig, pnl, n = "pending", False, None, 0
+    times = {}
     trigger_window = 0 if t["holdDays"] == 0 else 1     # swing/BTST may trigger next day too
     for i, (ts, drow) in enumerate(days.iterrows()):
         n = i + 1
         day = ts.strftime("%Y-%m-%d")
-        bars = None
+        bars, from_intra = None, False
         if intra_df is not None and len(intra_df):
             bars = intra_df[intra_df.index.strftime("%Y-%m-%d") == day]
             if i == 0:
                 bars = bars[bars.index.strftime("%H:%M") >= t.get("from", "09:15")]
             if not len(bars):
                 bars = None
+            else:
+                from_intra = True
         if bars is None:
             bars = days.iloc[i:i + 1]
             if i == 0 and t["source"] == "openmarket":
@@ -416,6 +427,7 @@ def evaluate_trade(t, daily_df, intra_df=None):
                 b = drow
                 trig = trig or b["High"] >= t["entry"]
                 if trig:
+                    times["buy"] = times["sell"] = day
                     if b["High"] >= t["t2"]:
                         status, pnl = "target2", (t["t2"] / t["entry"] - 1) * 100
                     elif b["High"] >= t["t1"]:
@@ -427,7 +439,7 @@ def evaluate_trade(t, daily_df, intra_df=None):
                 else:
                     status = "not_triggered"
                 break
-        trig, res, last = walk_bars(bars, t, trig)
+        trig, res, last = walk_bars(bars, t, trig, times, intraday=from_intra)
         if res:
             status, pnl = res[0], (res[1] / t["entry"] - 1) * 100
             break
@@ -439,8 +451,12 @@ def evaluate_trade(t, daily_df, intra_df=None):
         status, pnl = "open", ((last if last is not None else drow["Close"]) / t["entry"] - 1) * 100
         if i >= t["holdDays"]:
             status = "expired"
+            times["sell"] = times.get("last", day)
             break
     t["status"], t["triggered"], t["daysOpen"] = status, bool(trig), n
+    # when the trade was bought and sold (None while waiting / still open)
+    t["boughtAt"] = times.get("buy") if trig else None
+    t["soldAt"] = times.get("sell") if status in ("sl", "target1", "target2", "expired") and trig else None
     t["pnlPct"] = round(float(pnl), 2) if pnl is not None else None
     return t
 
@@ -468,6 +484,34 @@ def run_eod():
     write_json("history.json", summarize(hist))
 
 
+def run_backfill_times():
+    """One-off: add buy/sell times to closed trades recorded before times were saved.
+    Only the times are copied, and only when replaying gives the same result as stored."""
+    hist = read_json("history.json", {"trades": []})
+    todo = [t for t in hist["trades"] if t.get("triggered") and t["status"] not in ("pending", "open") and "boughtAt" not in t]
+    if not todo:
+        print("backfill: nothing to do")
+        return
+    syms = sorted({t["symbol"] for t in todo})
+    daily = fetch_daily(syms)
+    try:
+        intra = fetch_intraday(syms, None, period="1mo")
+    except Exception as e:
+        print("intraday fetch failed, using daily candles only:", e)
+        intra = {}
+    done = 0
+    for t in todo:
+        df = daily.get(t["symbol"])
+        if df is None or not len(df):
+            continue
+        copy = evaluate_trade(dict(t), df, intra.get(t["symbol"]))
+        if copy["status"] == t["status"] and copy["pnlPct"] == t["pnlPct"]:
+            t["boughtAt"], t["soldAt"] = copy["boughtAt"], copy["soldAt"]
+            done += 1
+    print(f"backfill: added times to {done}/{len(todo)} trades")
+    write_json("history.json", summarize(hist))
+
+
 def run_auto():
     """Pick the right job for the current IST time, so late, missed or extra runs are safe."""
     now = now_ist()
@@ -488,4 +532,5 @@ def run_auto():
 
 if __name__ == "__main__":
     mode = next((a for a in sys.argv[1:] if not a.startswith("--")), "auto")
-    {"premarket": run_premarket, "openmarket": run_openmarket, "eod": run_eod, "auto": run_auto}[mode]()
+    {"premarket": run_premarket, "openmarket": run_openmarket, "eod": run_eod, "auto": run_auto,
+     "backfill": run_backfill_times}[mode]()
