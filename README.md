@@ -61,6 +61,7 @@ Picks re-sort live: 🟢 Buy zone first, then in trade, targets, waiting, don't 
 In **Track Record → Edit amounts**, set your total capital (default ₹20,000) and how many trades to hold at a time (default 4, so ₹5,000 each). Triggered picks are bought in score order. When all slots are busy, new picks are skipped until a trade closes:
 - Each pick's detail sheet shows quantity, amount invested, max loss, profit at T1 and T2, and live ₹ P&L
 - Track Record shows portfolio value, return %, booked and open P&L, and ₹ result per trade
+- **Buy & sell history**: every buy and sell the auto account made, newest first, with date and time, quantity × price, amount invested and ₹ result (8 latest, then *Show all*)
 - Settings are saved on your phone. Figures are before brokerage and taxes.
 
 ## App features

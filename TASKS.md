@@ -22,6 +22,7 @@
 - [x] Live sorting: Buy zone first, don't-buy / SL last
 - [x] My Trades: ₹20,000 paper wallet, buy any stock, choose qty, sell, auto-exit at SL/T2/3:15
 - [x] After-open scan repeated at 9:37, 10:07, 10:37 and 11:07 AM
+- [x] Auto paper account: Buy & sell history list (what was bought/sold, when, qty × price, ₹ result)
 
 ## ✅ Tested & fixed (10 Dec)
 - [x] Track record: replays 5-min candles so a low BEFORE entry isn't counted as SL (after-open picks were always "SL hit")

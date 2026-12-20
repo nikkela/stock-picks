@@ -322,6 +322,13 @@ h1 { margin: 0; font-size: clamp(34px, 6vw, 48px); font-weight: 700; letter-spac
 .sheet .tags { margin: -8px 0 12px; }
 
 /* Record: buy / sell times and day groups */
+.txn { display: grid; grid-template-columns: auto 1.2fr 1fr 1fr; gap: 8px; align-items: center; background: var(--bg); border-radius: 12px; padding: 9px 12px; margin-top: 6px; font-variant-numeric: tabular-nums; }
+.txn small { display: block; font-size: 12px; color: var(--muted); }
+.txn b { font-size: 14px; }
+.txn-side { font-size: 11px; font-weight: 700; letter-spacing: .03em; padding: 3px 7px; border-radius: 6px; }
+.txn-side.buy { background: rgba(52,199,89,.16); color: #1e9e45; }
+.txn-side.sell { background: rgba(255,59,48,.14); color: #e0352b; }
+.txn-more { box-shadow: none; background: var(--bg); padding: 10px; font-size: 14px; }
 .row-times, .hold .row-times { grid-column: 1 / -1; display: flex; flex-wrap: wrap; gap: 4px 14px; font-size: 12px; color: var(--muted); margin-top: -2px; }
 .row-times b { color: var(--text); font-weight: 600; }
 .days { grid-column: 1 / -1; display: flex; flex-direction: column; gap: 8px; }
