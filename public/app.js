@@ -785,9 +785,10 @@
         <div style="text-align:right">${right}</div></div>`;
     };
     const logHTML = txns.length ? `
-        <div class="hold-head"><span>🧾 Buy &amp; sell history</span><span>${txns.filter(x => x.side === "buy").length} buys · ${txns.filter(x => x.side === "sell").length} sells</span></div>
-        ${(state.logAll ? txns : txns.slice(0, LOG_N)).map(txnRow).join("")}
-        ${txns.length > LOG_N ? `<button class="more-btn txn-more" id="logMore">${state.logAll ? "Show less" : `Show all ${txns.length} entries`}</button>` : ""}` : "";
+        <button class="txn-toggle" id="logToggle" aria-expanded="${state.logOpen ? "true" : "false"}">
+          <span>🧾 Auto Buy &amp; Sell History</span><span>${txns.filter(x => x.side === "buy").length} buys · ${txns.filter(x => x.side === "sell").length} sells <i class="chev">›</i></span></button>
+        ${state.logOpen ? `${(state.logAll ? txns : txns.slice(0, LOG_N)).map(txnRow).join("")}
+        ${txns.length > LOG_N ? `<button class="more-btn txn-more" id="logMore">${state.logAll ? "Show less" : `Show all ${txns.length} entries`}</button>` : ""}` : ""}` : "";
     const invested = holding.reduce((sum, t) => sum + qtyFor(t.entry) * t.entry, 0);
     list.innerHTML = `<div class="paper">
         <div class="paper-head"><span>📒 Auto paper account</span><button class="ghost-btn" id="paperEdit">Edit amounts</button></div>
@@ -795,7 +796,6 @@
         <div class="paper-sub">Started with ${rs(paper.capital)} · ${paper.maxPos} trades at a time × ${rs(perTrade())}</div>
         <div class="hold-head"><span>💼 Shares bought now (${holding.length}/${paper.maxPos})</span><span>${rs(invested)} invested · ${rs(Math.max(0, paper.capital + realised - invested))} cash</span></div>
         ${holdRows || `<p class="paper-note" style="margin-top:6px">No shares held right now — picks are bought automatically when they cross their entry.</p>`}
-        ${logHTML}
         <div class="paper-grid">
           <div><span>Booked P&amp;L</span><b class="${realised >= 0 ? "up" : "down"}">${rsSigned(realised)}</b></div>
           <div><span>Open P&amp;L</span><b class="${openPnl >= 0 ? "up" : "down"}">${rsSigned(openPnl)}</b></div>
@@ -808,8 +808,9 @@
         <div class="stat"><span>Closed trades</span><b>${s.closed ?? 0}</b></div>
         <div class="stat"><span>Avg. result</span><b class="${(s.avgPnl ?? 0) >= 0 ? "up" : "down"}">${s.avgPnl == null ? "—" : pct(s.avgPnl)}</b></div>
         <div class="stat"><span>Total tracked</span><b>${s.total ?? 0}</b></div>
-      </div><h3 class="sec">Picks <span>💼 = bought by auto account</span></h3><div class="days">${rows}</div>`;
+      </div>${logHTML ? `<div class="txn-card">${logHTML}</div>` : ""}<h3 class="sec">Picks <span>💼 = bought by auto account</span></h3><div class="days">${rows}</div>`;
     $("#paperEdit").onclick = openPaperSheet;
+    if ($("#logToggle")) $("#logToggle").onclick = () => { state.logOpen = !state.logOpen; if (!state.logOpen) state.logAll = false; renderHistory(); };
     if ($("#logMore")) $("#logMore").onclick = () => { state.logAll = !state.logAll; renderHistory(); };
     if ($("#histMore")) $("#histMore").onclick = () => {
       state.histAll = !state.histAll; renderHistory();
