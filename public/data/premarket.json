@@ -1,11 +1,11 @@
 {
- "generatedAt": "2026-12-24T00:31+05:30",
+ "generatedAt": "2026-12-24T01:42+05:30",
  "basedOn": "2026-12-22",
  "tradeDate": "2026-12-24",
- "scanned": 109,
+ "scanned": 108,
  "market": {
   "advancers": 29,
-  "decliners": 80,
+  "decliners": 79,
   "above50ema": 49,
   "mood": "Neutral"
  },
