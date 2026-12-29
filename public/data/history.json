@@ -5715,7 +5715,9 @@
    "triggered": false,
    "daysOpen": 0,
    "pnlPct": null,
-   "from": "09:15"
+   "from": "09:15",
+   "boughtAt": null,
+   "soldAt": null
   },
   {
    "date": "2026-12-30",
@@ -5731,7 +5733,9 @@
    "triggered": false,
    "daysOpen": 0,
    "pnlPct": null,
-   "from": "09:15"
+   "from": "09:15",
+   "boughtAt": null,
+   "soldAt": null
   },
   {
    "date": "2026-12-30",
@@ -5747,7 +5751,9 @@
    "triggered": false,
    "daysOpen": 0,
    "pnlPct": null,
-   "from": "09:15"
+   "from": "09:15",
+   "boughtAt": null,
+   "soldAt": null
   },
   {
    "date": "2026-12-30",
@@ -5763,7 +5769,9 @@
    "triggered": false,
    "daysOpen": 0,
    "pnlPct": null,
-   "from": "09:15"
+   "from": "09:15",
+   "boughtAt": null,
+   "soldAt": null
   },
   {
    "date": "2026-12-30",
@@ -5779,7 +5787,9 @@
    "triggered": false,
    "daysOpen": 0,
    "pnlPct": null,
-   "from": "09:15"
+   "from": "09:15",
+   "boughtAt": null,
+   "soldAt": null
   },
   {
    "date": "2026-12-30",
@@ -5795,7 +5805,9 @@
    "triggered": false,
    "daysOpen": 0,
    "pnlPct": null,
-   "from": "09:15"
+   "from": "09:15",
+   "boughtAt": null,
+   "soldAt": null
   },
   {
    "date": "2026-12-30",
@@ -5811,7 +5823,9 @@
    "triggered": false,
    "daysOpen": 0,
    "pnlPct": null,
-   "from": "09:15"
+   "from": "09:15",
+   "boughtAt": null,
+   "soldAt": null
   },
   {
    "date": "2026-12-30",
@@ -5827,7 +5841,9 @@
    "triggered": false,
    "daysOpen": 0,
    "pnlPct": null,
-   "from": "09:15"
+   "from": "09:15",
+   "boughtAt": null,
+   "soldAt": null
   },
   {
    "date": "2026-12-30",
@@ -5843,7 +5859,9 @@
    "triggered": false,
    "daysOpen": 0,
    "pnlPct": null,
-   "from": "09:15"
+   "from": "09:15",
+   "boughtAt": null,
+   "soldAt": null
   },
   {
    "date": "2026-12-30",
@@ -5859,7 +5877,9 @@
    "triggered": false,
    "daysOpen": 0,
    "pnlPct": null,
-   "from": "09:15"
+   "from": "09:15",
+   "boughtAt": null,
+   "soldAt": null
   },
   {
    "date": "2026-12-30",
@@ -5875,7 +5895,9 @@
    "triggered": false,
    "daysOpen": 0,
    "pnlPct": null,
-   "from": "09:15"
+   "from": "09:15",
+   "boughtAt": null,
+   "soldAt": null
   },
   {
    "date": "2026-12-30",
@@ -5891,7 +5913,9 @@
    "triggered": false,
    "daysOpen": 0,
    "pnlPct": null,
-   "from": "09:15"
+   "from": "09:15",
+   "boughtAt": null,
+   "soldAt": null
   },
   {
    "date": "2026-12-30",
@@ -5907,7 +5931,9 @@
    "triggered": false,
    "daysOpen": 0,
    "pnlPct": null,
-   "from": "09:15"
+   "from": "09:15",
+   "boughtAt": null,
+   "soldAt": null
   },
   {
    "date": "2026-12-30",
@@ -5923,7 +5949,9 @@
    "triggered": false,
    "daysOpen": 0,
    "pnlPct": null,
-   "from": "09:15"
+   "from": "09:15",
+   "boughtAt": null,
+   "soldAt": null
   },
   {
    "date": "2026-12-30",
@@ -5939,7 +5967,9 @@
    "triggered": false,
    "daysOpen": 0,
    "pnlPct": null,
-   "from": "09:15"
+   "from": "09:15",
+   "boughtAt": null,
+   "soldAt": null
   }
  ],
  "summary": {
@@ -5948,6 +5978,6 @@
   "wins": 54,
   "winRate": 38,
   "avgPnl": -0.49,
-  "updatedAt": "2026-12-29T15:51+05:30"
+  "updatedAt": "2026-12-29T17:49+05:30"
  }
 }
