@@ -6849,7 +6849,9 @@
    "triggered": false,
    "daysOpen": 0,
    "pnlPct": null,
-   "from": "09:15"
+   "from": "09:15",
+   "boughtAt": null,
+   "soldAt": null
   },
   {
    "date": "2027-01-01",
@@ -6865,7 +6867,9 @@
    "triggered": false,
    "daysOpen": 0,
    "pnlPct": null,
-   "from": "09:15"
+   "from": "09:15",
+   "boughtAt": null,
+   "soldAt": null
   },
   {
    "date": "2027-01-01",
@@ -6881,7 +6885,9 @@
    "triggered": false,
    "daysOpen": 0,
    "pnlPct": null,
-   "from": "09:15"
+   "from": "09:15",
+   "boughtAt": null,
+   "soldAt": null
   }
  ],
  "summary": {
@@ -6890,6 +6896,6 @@
   "wins": 62,
   "winRate": 34,
   "avgPnl": -0.68,
-  "updatedAt": "2026-12-31T17:38+05:30"
+  "updatedAt": "2026-12-31T23:28+05:30"
  }
 }
