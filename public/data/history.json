@@ -7353,7 +7353,9 @@
    "triggered": false,
    "daysOpen": 0,
    "pnlPct": null,
-   "from": "09:15"
+   "from": "09:15",
+   "boughtAt": null,
+   "soldAt": null
   },
   {
    "date": "2027-01-04",
@@ -7369,7 +7371,9 @@
    "triggered": false,
    "daysOpen": 0,
    "pnlPct": null,
-   "from": "09:15"
+   "from": "09:15",
+   "boughtAt": null,
+   "soldAt": null
   },
   {
    "date": "2027-01-04",
@@ -7385,7 +7389,9 @@
    "triggered": false,
    "daysOpen": 0,
    "pnlPct": null,
-   "from": "09:15"
+   "from": "09:15",
+   "boughtAt": null,
+   "soldAt": null
   },
   {
    "date": "2027-01-04",
@@ -7401,7 +7407,9 @@
    "triggered": false,
    "daysOpen": 0,
    "pnlPct": null,
-   "from": "09:15"
+   "from": "09:15",
+   "boughtAt": null,
+   "soldAt": null
   },
   {
    "date": "2027-01-04",
@@ -7417,7 +7425,9 @@
    "triggered": false,
    "daysOpen": 0,
    "pnlPct": null,
-   "from": "09:15"
+   "from": "09:15",
+   "boughtAt": null,
+   "soldAt": null
   },
   {
    "date": "2027-01-04",
@@ -7433,7 +7443,9 @@
    "triggered": false,
    "daysOpen": 0,
    "pnlPct": null,
-   "from": "09:15"
+   "from": "09:15",
+   "boughtAt": null,
+   "soldAt": null
   },
   {
    "date": "2027-01-04",
@@ -7449,7 +7461,9 @@
    "triggered": false,
    "daysOpen": 0,
    "pnlPct": null,
-   "from": "09:15"
+   "from": "09:15",
+   "boughtAt": null,
+   "soldAt": null
   },
   {
    "date": "2027-01-04",
@@ -7465,7 +7479,9 @@
    "triggered": false,
    "daysOpen": 0,
    "pnlPct": null,
-   "from": "09:15"
+   "from": "09:15",
+   "boughtAt": null,
+   "soldAt": null
   },
   {
    "date": "2027-01-04",
@@ -7481,7 +7497,9 @@
    "triggered": false,
    "daysOpen": 0,
    "pnlPct": null,
-   "from": "09:15"
+   "from": "09:15",
+   "boughtAt": null,
+   "soldAt": null
   },
   {
    "date": "2027-01-04",
@@ -7497,7 +7515,9 @@
    "triggered": false,
    "daysOpen": 0,
    "pnlPct": null,
-   "from": "09:15"
+   "from": "09:15",
+   "boughtAt": null,
+   "soldAt": null
   }
  ],
  "summary": {
@@ -7506,6 +7526,6 @@
   "wins": 68,
   "winRate": 36,
   "avgPnl": -0.6,
-  "updatedAt": "2027-01-02T01:24+05:30"
+  "updatedAt": "2027-01-02T02:58+05:30"
  }
 }
